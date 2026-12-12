@@ -71,9 +71,10 @@ const bookArt=(()=>{
      if(pair)put(x+14*k,y-6*k,bird,.64*k,15,.7);
      if(answered)put(x+22*k,y+2*k,bird,k*.45,-12,.64)
    }
-   const tall=/^(art|v|memory)\d+$/.test(pic);
+   const tall=portraitArt(pic);
    if(tall){
      const detail={
+      1:[petal,54,85],2:[petal,94,72],3:[shine,44,112],29:[moth,55,86],
       4:[moth,44,98],5:[maple,115,71],6:[petal,114,136],7:[shine,101,72],8:[moth,73,102],
       9:[bird,49,83],10:[plane,89,98],11:[plane,130,68],12:[snow,78,109],13:[moth,76,78],
       14:[moth,112,94],15:[petal,75,90],16:[snow,111,54],17:[petal,63,72],18:[bird,85,59],

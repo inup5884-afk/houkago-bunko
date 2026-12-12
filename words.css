@@ -1,0 +1,30 @@
+.readtools{display:flex;position:absolute;left:0;bottom:-7px;align-items:center;gap:8px}
+.readtools .lookart{position:static}
+.wordcue{display:inline-flex;align-items:center;gap:6px;font:13px/1.35 var(--sans);color:#c5ebe9;min-height:34px;padding:6px 8px}
+.wordicon{display:inline-grid;place-items:center;border:1px solid currentColor;font:12px/1 var(--min);border-radius:4px;width:17px;height:17px;letter-spacing:0;vertical-align:middle}
+.wordlink .wordicon{margin-right:7px}
+.wordlink{color:#bce6e5}
+.allprints.wordlink{background:linear-gradient(110deg,#7cd5d023,#33396921);border-color:#a2d1dc4f}
+.allprints.wordlink .wordicon{width:21px;height:21px;font-size:15px;margin:0}
+.allprints.wordlink b{color:#bee5e4}
+.wordview .scroll{padding:16px 6% 23px}
+.wordview .scroll>p{font:14px/1.75 var(--sans)}
+.wordview .scroll .cluedef{font:18px/1.8 var(--min);margin:18px 0}
+.wordview .scroll>.slim{margin-top:16px}
+.lesson{font-size:calc(16px * var(--size));line-break:strict;overflow-wrap:anywhere}
+.lesson+.lesson{border-top:1px solid var(--line);margin-top:17px;padding-top:17px}
+.lesson h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 13px;font-weight:500;letter-spacing:.07em;color:#ffe0ae}
+.lesson h3 small,.wordrow small{font:14px/1.7 var(--sans);color:#c8e7e5;letter-spacing:.06em}
+.lesson blockquote{margin:12px 0;padding:12px 16px;background:#0c142f8c;border-left:2px solid #99c7c6;line-height:1.9;border-radius:0 6px 6px 0}
+.lesson strong{font-weight:500;color:#ffda9f;border-bottom:1px dotted}
+.wordview .scroll p.usagenote{font:14px/1.85 var(--sans);color:#d7d6e8}
+.wordrow{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 20px;align-items:center;gap:8px;min-height:50px;text-align:left;border-top:1px solid #9b98ab54;padding-block:9px}
+.wordrow b{font-weight:500;font-size:16px}
+.wordrow small{font-size:13px}
+.wordrow svg{width:16px;color:var(--gold)}
+.trywords{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;width:100%;min-height:48px;color:#112135;background:#c8e7e5;border-radius:6px;margin:14px 0 20px;font:15px/1.6 var(--sans)}
+@media(max-height:540px) and (orientation:landscape){
+ .readtools{bottom:-4px;gap:1px}
+ .wordcue{font-size:12px;min-height:25px;padding:4px}
+}
+@media(max-width:360px){.readtools{gap:1px}.wordcue{padding-inline:4px}}

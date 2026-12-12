@@ -96,6 +96,13 @@ const extras=(()=>{
    const n=currentNode();
    if(n.pages.length!==12||state.p!==11||!state.margin)return;
    const k=pageKeyFor(n);if(!k||k!==state.margin)return;
+   return hiddenText(n,k)
+ }
+ function hiddenHistory(n,previous){
+   const k=pageKeyFor(n);
+   if(k&&(previous?log.read.includes('margin:'+k):state.margin===k||state.p===n.pages.length&&state.thirteenth===k))return hiddenText(n,k)
+ }
+ function hiddenText(n,k){
    return {...n.pages.at(-1),ink:k,who:'？？？',mood:'hush',sfx:k==='page2'?'broken':'static',
      line:k==='page2'?'履歴にない着信が一件。\n発信者は、昨日の私。':'録音は八秒で終わるはずだった。\n九秒目に、いまの私が息を吸った。'}
  }
@@ -238,5 +245,5 @@ const extras=(()=>{
  function newsAtEnd(){
    const v=bookNo();return v===1?news(1):news(v-1)
  }
- return {found,pageKeyFor,input,option,history,historyMark,linked,insert,extraPage,pagePrompt,allowed,indexButton,caseButton,deliveries,newsAtEnd,leave,tick}
+ return {found,hiddenHistory,pageKeyFor,input,option,history,historyMark,linked,insert,extraPage,pagePrompt,allowed,indexButton,caseButton,deliveries,newsAtEnd,leave,tick}
 })()

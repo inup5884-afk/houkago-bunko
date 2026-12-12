@@ -1,6 +1,6 @@
 const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
 const source=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['reader.js','sound.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
-const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk})');
+const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,wordList,wordBook}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,wordList,wordBook})');
 const used=new Set(),got=new Set();
 assert.equal(keepsakes.length,library.length);
 for(const [i,b] of library.entries()){
@@ -124,3 +124,53 @@ for(const p of [...tinted,...sides]){
  assert.equal(runs.filter(r=>r.key).length,voiceInk.score(p).length,original)
 }
 console.log(sides.length,'side stories,',sides.flatMap(s=>s.choices).length,'side endings')
+
+const vocab=new Set(),originals=new Set(),actualText=new Set(),revisited=new Set();
+let routes=0;
+for(const b of [...library,...nights]){
+  const album=new Set();
+  function follow(id,prev=[]){
+    const path=[...prev,id],n=routeScene(path);
+    if(n!==nodes[id]){
+      revisited.add(n);
+      assert.equal(n.pages.length,nodes[id].pages.length);
+      assert.equal(n.next,nodes[id].next)
+    }
+    for(const p of n.pages){
+      assert(p.line&&fs.existsSync('assets/'+p.pic+'.webp'),id+' '+p.pic);
+      actualText.add(p.line);
+      album.add(p.pic);originals.add(p.pic)
+    }
+    if(typeof n.next==='number'){
+      const rows=path.flatMap((k,j)=>routeScene(path,j).pages);
+      const terms=rows.flatMap(p=>wordBook.onPage(p));
+      assert(terms.length,'no words on '+path);
+      terms.forEach(w=>vocab.add(w));
+      const memories=rows.filter(p=>/:(turn|return):/.test(':'+p.uid)).map(p=>p.line);
+      assert.equal(memories.length,new Set(memories).size,'repeated memory '+path);
+      routes++;return
+    }
+    if(typeof n.next==='string')return follow(n.next,path);
+    for(const o of shownOptions(n,b.list,path))follow(o.to,path)
+  }
+  follow(b.start);
+  assert.deepEqual(new Set(pictureAlbum.items(b)),album,b.id+' art');
+  assert([...album].some(k=>pictureNames[k]),b.id+' new art')
+}
+assert.equal(revisited.size,17);
+assert.equal(revisited.size,returnsByEdge.size);
+assert.equal(routes,2116);
+assert.equal(actualText.size,3573);
+assert.equal(originals.size,180);
+assert.deepEqual(originals,new Set(pictureAlbum.total));
+assert.equal(Object.keys(pictureNames).length,70);
+assert(Object.keys(pictureNames).every(k=>originals.has(k)));
+console.log(routes,'routes,',revisited.size,'continuations,',originals.size,'story illustrations')
+
+assert.equal(vocab.size,100);
+assert.equal(new Set(wordList.map(w=>w.word)).size,100);
+for(const w of wordList)assert(w.kana&&w.meaning&&w.example.includes(w.form),w.word);
+for(const p of pages)if(p.line.includes('一文字')&&!/一文(?!字)/.test(p.line)){
+  assert(!wordBook.onPage(p).some(w=>w.word==='一文'))
+}
+console.log(vocab.size,'vocabulary entries with readings, meanings and examples')

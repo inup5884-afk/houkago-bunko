@@ -1,12 +1,12 @@
 // A position is a stable page id, or an explicit question. A page number
 // alone stopped being unambiguous when 1.1 and 1.3 appended new scenes.
 function placeInBook(pos){
- const n=nodes[pos?.path?.at(-1)];
+ const n=pos?.path&&routeScene(pos.path);
  if(!n)return;
  return pos.p===n.pages.length?'question':pageKey(n,pos.p)
 }
 function restorePosition(pos,r){
- const n=nodes[pos?.path?.at(-1)];
+ const n=pos?.path&&routeScene(pos.path);
  if(!n||pos.end)return;
  if(pos.at==='question')pos.p=n.pages.length;
  else if(pos.at){
@@ -37,7 +37,7 @@ function readingStore(key,db){
    data.opts??={};
    for(const r of Object.values(data.books)){
      for(const k of ['read','finished','visited','seen'])r[k]??=[];
-     for(const k of ['read','finished','visited','seen','views','discovered','postscript']){
+     for(const k of ['read','finished','visited','seen','views','discovered','postscript','pictures']){
        if(r[k]!=null&&!Array.isArray(r[k]))throw Error('reading list')
      }
      r.routes??={};
@@ -80,7 +80,7 @@ function readingStore(key,db){
    for(const [id,other] of Object.entries(remote.books)){
      const r=db.books[id],prev=base.books[id]||{};
      if(!r){db.books[id]=other;continue}
-     for(const k of ['finished','seen','visited','read','views','postscript','discovered']){
+     for(const k of ['finished','seen','visited','read','views','postscript','discovered','pictures']){
        if(other[k])r[k]=union(r[k],other[k])
      }
      for(const [k,items] of Object.entries(other.sideSeen||{})){
@@ -137,7 +137,7 @@ function readingStore(key,db){
      const disk=parse(raw);
      const missing=Object.entries(db.books).some(([id,r])=>{
        const old=disk.books[id]||{};
-       return ['finished','visited','read','views','postscript','discovered'].some(k=>r[k]?.some(x=>!old[k]?.includes(x)))||
+       return ['finished','visited','read','views','postscript','discovered','pictures'].some(k=>r[k]?.some(x=>!old[k]?.includes(x)))||
          Object.entries(r.sideSeen||{}).some(([k,list])=>list.some(x=>!old.sideSeen?.[k]?.includes(x)))
      });
      if(missing||dirty)write();

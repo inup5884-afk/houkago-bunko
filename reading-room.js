@@ -223,7 +223,7 @@ function fastForward(){
    if(state.p+1<n.pages.length){
      if(!log.read.includes(pageKey(n,state.p+1)))break;
      state.p++;
-   }else if(typeof n.next==='string'&&log.read.includes(pageKey(nodes[n.next],0))){
+   }else if(typeof n.next==='string'&&log.read.includes(pageKey(routeScene([...state.path,n.next]),0))){
      state.path.push(n.next);state.p=0
    }else break
  }
