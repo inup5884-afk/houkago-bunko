@@ -96,7 +96,7 @@ const extras=(()=>{
    const n=currentNode();
    if(n.pages.length!==12||state.p!==11||!state.margin)return;
    const k=pageKeyFor(n);if(!k||k!==state.margin)return;
-   return {...n.pages.at(-1),who:'？？？',mood:'hush',sfx:k==='page2'?'broken':'static',
+   return {...n.pages.at(-1),ink:k,who:'？？？',mood:'hush',sfx:k==='page2'?'broken':'static',
      line:k==='page2'?'履歴にない着信が一件。\n発信者は、昨日の私。':'録音は八秒で終わるはずだった。\n九秒目に、いまの私が息を吸った。'}
  }
  function insert(n){
@@ -136,7 +136,8 @@ const extras=(()=>{
    pop('証言手帳　放送室の小窓','<p>'+sideStories.lamp.pages[0].replaceAll('／','<br>')+'</p><p>食い違う証言を芹と香澄から一つずつ選ぼう。</p><div class="evidencegrid">'+rows+'</div>'+
      (ready.every(Boolean)?btn('confront','この二つを照らし合わせる　'+selected.length+' / 2','connectfacts',
        selected.length===2&&Math.floor(selected[0]/2)!==Math.floor(selected[1]/2)?'':'disabled'):
-       '<p class="profilehint">最初の選択で二人の話を別々に聞いてみよう。前の周で聞いた証言も残ります。</p>'),'detective')
+       '<p class="profilehint">最初の選択で二人の話を別々に聞いてみよう。前の周で聞いた証言も残ります。</p>'),'detective');
+   voiceInk.still(panel.querySelector('.scroll'),sideStories.lamp)
  }
  function compare(){
    if(!allowed('lamp')||selected.length!==2||Math.floor(selected[0]/2)===Math.floor(selected[1]/2))return;
@@ -193,6 +194,7 @@ const extras=(()=>{
      (ask&&!compareState?'<h4>'+s.ask+'</h4>':'')+(waiting?waitLine():'')+
      (end?'<small>この短編の結末　'+found(key).length+' / '+s.choices.length+'</small>':'')+'</article>';
    pop('巻末の寄り道',content+'<div class="actions sideactions">'+controls.join('')+'</div>','sideread'+(end?' sideend':''));
+   if(ask&&!compareState)voiceInk.still(panel.querySelector('.sidebody'),s);
    if(waiting)tick()
  }
  function chooseAnswer(i){

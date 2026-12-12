@@ -1,6 +1,6 @@
 const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
 const source=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['reader.js','sound.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
-const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers})');
+const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk})');
 const used=new Set(),got=new Set();
 assert.equal(keepsakes.length,library.length);
 for(const [i,b] of library.entries()){
@@ -96,4 +96,19 @@ for(const s of sides){
 assert.equal(Object.values(signals).join('').replaceAll('-','').length,1588);
 assert.equal(sides.flatMap(s=>s.choices).length,95);
 assert.equal(sides.reduce((sum,s)=>sum+s.pages.length+s.choices.reduce((m,x)=>m+x[3].split('~').length,0),0),338);
+assert.equal(voiceInk.problems.length,0,voiceInk.problems.join(', '));
+const tinted=pages.filter(p=>voiceInk.score(p).length);
+assert.equal(tinted.length,261);
+assert.equal(tinted.flatMap(p=>voiceInk.score(p)).length,279);
+for(const b of library){
+ assert(nodes[b.start].pages.some(p=>voiceInk.score(p).length),b.id);
+ if(b.night)assert(nodes[b.night.start].pages.some(p=>voiceInk.score(p).length),b.night.id)
+}
+for(const p of [...tinted,...sides]){
+ const original=p.line||p.pages.at(-1);
+ const runs=original.split(/[／\n]/).flatMap(t=>voiceInk.pieces(t,voiceInk.score(p)));
+ assert.equal(runs.map(r=>r.text).join(''),original.replace(/[／\n]/g,''));
+ assert(voiceInk.score(p).length>0);
+ assert.equal(runs.filter(r=>r.key).length,voiceInk.score(p).length,original)
+}
 console.log(sides.length,'side stories,',sides.flatMap(s=>s.choices).length,'side endings')

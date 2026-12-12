@@ -108,37 +108,43 @@ function speakerName(n,p,index){
 // Lay out the entire line before revealing it. Longer sentences then keep
 // their line breaks and speaker positions at every step of the reveal.
 function writeLine(p){
- const el=$('#line'),rows=p.line.split('\n');
+ const el=$('#line'),section=el.closest('.text'),rows=p.line.split('\n');
+ const items=voiceInk.score(p),runs=[];
  el.setAttribute('aria-busy','true');
- const lines=rows.map((text,index)=>{
+ rows.forEach((text,index)=>{
    const row=document.createElement('span');
    row.className='story-row';
    el.append(row);
    if(index+1<rows.length)el.append('\n');
-   return {row,text}
+   for(const run of voiceInk.pieces(text,items)){
+     run.el=voiceInk.mount(row,run);run.row=index;runs.push(run)
+   }
  });
  complete=()=>{
    clearTimeout(typing);
-   for(const {row,text} of lines)row.textContent=text;
+   for(const run of runs)run.el.textContent=run.text;
+   for(const run of runs)if(run.key)voiceInk.tint(section,run.key);
    el.setAttribute('aria-busy','false');complete=null;
    $('#turn')?.classList.add('ready');runAuto()
  };
- if(opts.instant||matchMedia('(prefers-reduced-motion: reduce)').matches){finishText();return}
- for(const line of lines){
-   line.shown=document.createTextNode('');
-   line.rest=document.createElement('span');
-   line.rest.className='unprinted';line.rest.textContent=line.text;
-   line.row.append(line.shown,line.rest)
+ if(!runs.length||opts.instant||matchMedia('(prefers-reduced-motion: reduce)').matches){finishText();return}
+ for(const run of runs){
+   run.shown=document.createTextNode('');
+   run.rest=document.createElement('span');
+   run.rest.className='unprinted';run.rest.textContent=run.text;
+   run.el.replaceChildren(run.shown,run.rest)
  }
  let i=0;
  function type(){
-   const {shown,rest}=lines[i];
+   const {shown,rest,key,row}=runs[i];
+   if(!shown.length)voiceInk.tint(section,key);
    const c=String.fromCodePoint(rest.textContent.codePointAt(0));
    shown.appendData(c);rest.textContent=rest.textContent.slice(c.length);
    let wait=c==='…'&&!rest.textContent.startsWith('…')?148:c==='。'?89:/[、！？]/.test(c)?60:18;
    if(!rest.textContent){
-     if(++i===lines.length){finishText();return}
-     wait=Math.max(wait,89)
+     if(++i===runs.length){finishText();return}
+     if(runs[i].row!==row)wait=Math.max(wait,89);
+     wait+=voiceInk.pause(runs[i].key)
    }
    typing=setTimeout(type,wait)
  }
@@ -183,13 +189,19 @@ function back(){stop();stopFoley();if(state.margin){delete state.margin;render()
 
 function historyPage(){
  let body='';
+ const shown=[];
+ function entry(name,p){
+   shown.push(p);
+   return '<section class="entry"><b>'+name+'</b><p>'+p.line+'</p>'+replayButton(p.sfx)+'</section>'
+ }
  for(const id of state.path){
    const n=nodes[id],end=id===currentNode().id?state.p+1:n.pages.length;
-   body+='<h4>'+n.title+'</h4>'+n.pages.slice(0,end).map((p,i)=>
-     '<section class="entry"><b>'+speakerName(n,p,i)+'</b><p>'+p.line+'</p>'+replayButton(p.sfx)+'</section>').join('')
+   body+='<h4>'+n.title+'</h4>'+n.pages.slice(0,end).map((p,i)=>entry(speakerName(n,p,i),p)).join('')
  }
- if(extras.extraPage())body+='<section class="entry"><b>13 / 12</b><p>'+here().line+'</p></section>';
- pop('読み返す',body+extras.history(),'hist');$('.scroll').scrollTop=$('.scroll').scrollHeight
+ if(extras.extraPage())body+=entry('13 / 12',here());
+ pop('読み返す',body+extras.history(),'hist');
+ panel.querySelectorAll('.entry').forEach((el,i)=>voiceInk.still(el,shown[i]));
+ $('.scroll').scrollTop=$('.scroll').scrollHeight
 }
 
 // Use the catalog as the denominator, even for saves made before new endings were added.

@@ -1,0 +1,31 @@
+/* The reader keeps the same font metrics throughout a change in tone. */
+body:not([data-visuals=off]) .text[data-tone] .voice{
+ position:relative;
+ color:var(--ink);
+ text-shadow:0 1px 4px #090921,0 0 12px color-mix(in srgb,var(--ink) 23%,transparent);
+}
+body:not([data-visuals=off]) .inkword{
+ color:var(--ink);
+ color:color-mix(in srgb,var(--ink) 61%,#fffaf4);
+}
+body:not([data-visuals=off]) .hist .entry[data-tone] b{
+ color:color-mix(in srgb,var(--ink) 84%,#fff);
+}
+body[data-visuals=full] .text[data-tone] .voice::after{
+ content:"";position:absolute;pointer-events:none;left:0;bottom:-.14em;
+ width:min(96%,3.5em);height:.16em;
+ background:linear-gradient(90deg,transparent,var(--ink) 28%,var(--ink) 61%,transparent);
+ opacity:.62;clip-path:polygon(0 66%,32% 19%,71% 20%,100% 48%,65% 61%,32% 72%,0 100%);
+}
+body[data-visuals=full] .text:is([data-tone=hesitate],[data-tone=uneasy],[data-tone=regret],[data-tone=quiet],[data-tone=lonely],[data-tone=ache]) .voice::after{
+ width:min(69%,2.2em);opacity:.50;transform:rotate(3deg);
+}
+body[data-visuals=soft] .inkword{color:color-mix(in srgb,var(--ink) 34%,#fffaf4)}
+body[data-visuals=soft] .text[data-tone] .voice{
+ color:color-mix(in srgb,var(--ink) 63%,#fff);text-shadow:inherit;
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-visuals=full] .voice{transition:color .32s ease,text-shadow .35s ease}
+ body[data-visuals=full] .text[data-tone] .voice:after{animation:inkline .52s ease-out;transform-origin:left center}
+}
+@keyframes inkline{from{opacity:0;scale:.36 1}}
