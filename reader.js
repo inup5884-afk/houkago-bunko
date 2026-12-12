@@ -48,6 +48,11 @@ function setMode(m){$('#toast').textContent='';mode=m;document.body.dataset.mode
 function stop(){clearTimeout(tm);auto=false;if($('#au'))$('#au').innerHTML=icon('play')+'自動'}
 function close(){if(panel.open)panel.close();panel.innerHTML=''}
 panel.addEventListener('close',()=>{
+ if(!panel.open&&mode==='ending'&&state?.end===1&&$('.final .postlink')){
+   const link=$('.final .postlink'),focused=document.activeElement===link;
+   link.outerHTML=afterLetter.button('end');
+   if(focused)$('.final .postlink')?.focus({preventScroll:true})
+ }
  if(mode==='question'&&!panel.open&&panel.classList.contains('viewpage')&&$('.viewlink')){
    const link=$('.viewlink'),focused=document.activeElement===link;
    link.outerHTML=viewLink();
@@ -61,7 +66,7 @@ function step(){return innerWidth<=600?2:3}
 function shelf(){
  close();stop();stopFoley();setMode('shelf');document.body.classList.remove('nocturne');bg('shelf');score('night');document.title='放課後文庫';
  const row=library.slice(pos,pos+step()).map((b,j)=>btn('choose:'+library.indexOf(b),cover(b,library.indexOf(b)),'book'+(opened(library.indexOf(b))?'':' locked'),'aria-label="'+(opened(library.indexOf(b))?'':'ロック中　')+'第'+(library.indexOf(b)+1)+'巻　'+b.title+'"')).join('');
- app.innerHTML=btn('results',icon('stats')+' 結果を見る','slim report')+'<div class="tools">'+versionButton()+soundButton()+round('options','gear','設定')+'</div><header class="mast"><div class="flourish">✦　'+icon('book')+'　✦</div><h1>放課後文庫</h1>'+shelfIntro()+'</header><section class="display">'+row+'</section><nav class="snav">'+shelfPosition()+''+(library.length>step()?round('prev','back','前の棚'):'')+btn('index',icon('list')+' 目録　<small>全 '+library.length+' 巻</small>','slim')+btn('help',icon('book')+' 遊び方','slim')+(library.length>step()?round('next','next','次の棚'):'')+'</nav>'
+ app.innerHTML=shelfResult()+'<div class="tools">'+versionButton()+soundButton()+round('options','gear','設定')+'</div><header class="mast"><div class="flourish">✦　'+icon('book')+'　✦</div><h1>放課後文庫</h1>'+shelfIntro()+'</header><section class="display">'+row+'</section><nav class="snav">'+shelfPosition()+''+(library.length>step()?round('prev','back','前の棚'):'')+btn('index',icon('list')+' 目録　<small>全 '+library.length+' 巻</small>','slim')+btn('help',icon('book')+' 遊び方','slim')+(library.length>step()?round('next','next','次の棚'):'')+'</nav>'
 }
 let oldStep=step();window.addEventListener("resize",()=>{if(oldStep!==step()){oldStep=step();pos=Math.floor(pos/oldStep)*oldStep;if(mode==="shelf"&&!panel.open)shelf()}});
 function list(){
@@ -74,7 +79,7 @@ function choose(i){
  book=library[i];log=record(book);state=log.save;pos=Math.floor(i/step())*step();
  document.documentElement.style.setProperty('--accent',book.color);
  const info=unlocked(book)?'<details class="routehint"><summary>クリア済み　視点と分岐のヒント</summary><p>最初の分岐で'+viewpoints[book.start].map(v=>v.name).join('・')+'の視点を読めます。<br>'+book.extra+(book.inspired?'<br>もうひとつの着想　'+book.inspired+'<br>「'+book.detour+'」を探してみよう。':'')+'</p></details>':'';
- pop('第 '+pad(i+1)+' 巻　'+book.tag,'<div class="bookInfo">'+cover(book,i)+'<div><h3><span>'+(book.head||book.title).replaceAll('<br>','</span><span>')+'</span></h3><small>主人公　'+book.name+'</small><p>'+book.intro+'</p><small>着想　『'+book.motif+'』</small></div></div><div class="actions">'+info+(state&&!state.end?btn('continue','つづきから　<span>'+nodes[state.path.at(-1)].title+'</span>','primary'):'')+nightLink(book)+markLink()+btn('start',unlocked(book)?(tally(book).pct===100?'もう一度読む':'もう一度読む　✧ 新しい選択肢あり'):'はじめから読む',state&&!state.end?'':'primary')+(state&&state.end&&!ends[state.end].ok?btn('retry','直前の選択からやり直す'):'')+btn('album','結末の記録　'+log.finished.length+' / '+book.list.length)+(Object.keys(log.routes).length?btn('branch',icon('map')+' 分岐チャート'):'')+extrasLink(i)+'</div>','details')
+ pop('第 '+pad(i+1)+' 巻　'+book.tag,'<div class="bookInfo">'+cover(book,i)+'<div><h3><span>'+(book.head||book.title).replaceAll('<br>','</span><span>')+'</span></h3><small>主人公　'+book.name+'</small><p>'+book.intro+'</p><small>着想　『'+book.motif+'』</small></div></div><div class="actions">'+info+(state&&!state.end?btn('continue','つづきから　<span>'+nodes[state.path.at(-1)].title+'</span>','primary'):'')+(i===0?afterLetter.button('book'):'')+nightLink(book)+markLink()+btn('start',unlocked(book)?(tally(book).pct===100?'もう一度読む':'もう一度読む　✧ 新しい選択肢あり'):'はじめから読む',state&&!state.end?'':'primary')+(state&&state.end&&!ends[state.end].ok?btn('retry','直前の選択からやり直す'):'')+btn('album','結末の記録　'+log.finished.length+' / '+book.list.length)+(Object.keys(log.routes).length?btn('branch',icon('map')+' 分岐チャート'):'')+extrasLink(i)+'</div>','details')
 }
 function currentNode(){return nodes[state.path.at(-1)]}
 function here(){return currentNode().pages[state.p]||currentNode().pages.at(-1)}
@@ -179,7 +184,7 @@ function historyPage(){
 
 // Use the catalog as the denominator, even for saves made before new endings were added.
 function tally(b){
- const found=new Set(record(b).finished);
+ const found=new Set(db.books[b.id]?.finished||[]);
  const good=b.list.filter(id=>ends[id].ok);
  const count=good.filter(id=>found.has(id)).length;
  const bad=b.list.filter(id=>!ends[id].ok&&found.has(id)).length;
@@ -195,17 +200,14 @@ function meter(s){
 let resultScroll=0;
 function results(backToList=false){
  const stats=library.map(tally);
- const all=stats.reduce((n,s)=>n+s.total,0),found=stats.reduce((n,s)=>n+s.count,0);
- const full=stats.filter(s=>s.count===s.total).length;
- const intro='<div class="totals"><span>全巻の「完」 <b>'+found+'</b> / '+all+'</span><span>達成率100%　<b>'+full+'</b> / '+library.length+' 巻</span></div>'+
- '<p class="guide">本編の「完」（TRUE ENDを含む）で計算します。未完と夜の章は別に記録します。巻を押すと本編の結末とヒントが開きます。</p>';
+ const intro=readingCard();
  const rows=library.map((b,i)=>{
    const s=stats[i],locked=!opened(i),complete=s.count===s.total;
    const text='<img src="'+asset(b.cover)+'" loading="lazy" alt=""><span class="rbody"><span class="rmeta">第'+pad(i+1)+'巻'+(locked?'　'+icon('lock')+' 未解放':complete?'　✦ 全種達成':'')+'</span><span class="rtitle">'+b.title+'</span>'+meter(s)+
     '<span class="rnums">完　'+s.count+' / '+s.total+'<small>未完　'+s.bad+' / '+s.others+'</small></span>'+nightSummary(b)+'</span><span class="rate">'+(s.pct>0?'<span class="tenths">'+s.pct/10+'割</span>':'')+'<span class="percent">'+s.pct+'<small>%</small></span></span>';
    return btn('volume:'+i,text,'resultrow'+(complete?' collected':''),'style="--tint:'+b.color+'"'+(locked?' disabled':''))
  }).join('');
- pop('結果　各巻の「完」達成率',intro+rows,'results');
+ pop('結果　全体と各巻の記録',intro+rows,'results');
  if(backToList)$('.scroll').scrollTop=resultScroll;
  else if(mode!=='shelf'&&book)$('.resultrow[data-do="volume:'+library.indexOf(book)+'"]')?.scrollIntoView({block:'nearest'})
 }
@@ -224,7 +226,7 @@ function album(i=library.indexOf(book),fromResults=false){
 function endInfo(x,i,fromResults){
  const b=library[i];if(!b||!opened(i)||!b.list.includes(x))return;
  const e=ends[x],seen=record(b).finished.includes(x);
- pop('結末 '+pad(b.list.indexOf(x)+1)+'　'+(e.ok?'完':'未完'),'<h3>'+(seen?e.title:'ヒント')+'</h3><p>'+(seen?e.quote:e.hint)+'</p>'+btn('volume:'+i+':'+Number(fromResults),'記録に戻る','slim'))
+ pop('結末 '+pad(b.list.indexOf(x)+1)+'　'+(e.ok?'完':'未完'),'<h3>'+(seen?e.title:'ヒント')+'</h3><p>'+(seen?e.quote:e.hint)+'</p>'+(i===0&&x===1?afterLetter.button(fromResults?'results':'entry'):'')+btn('volume:'+i+':'+Number(fromResults),'記録に戻る','slim'))
 }
 function ending(x){
  stop();close();stopFoley();setMode('ending');if(atNight())return nightEnding(x);state.end=x;let e=ends[x];const first=!unlocked(book)&&e.ok,old=rewardCount(book);latest=!log.finished.includes(x);
@@ -232,7 +234,7 @@ function ending(x){
  const trace=state.path.slice(0,-1).map((id,j)=>nodes[id].next?.a?.find(a=>a.to===state.path[j+1]||a.legacy===state.path[j+1])?.label).filter(Boolean);
  const revealed=revealLastBook();
  const ni=library.indexOf(book)+1,nb=library[ni],canNext=nb&&e.ok&&opened(ni);let type=e.ok?e.kind==='true'?'TRUE END':'CLEAR':'BAD END';
- app.innerHTML='<section class="final '+(e.ok?'happy':'bad')+'"><div class="ename">'+book.title+'　／　結末 '+pad(book.list.indexOf(x)+1)+'</div><div class="sign">'+(e.ok?'完':'未完')+'</div><strong>─　'+type+'　─</strong><h2>'+e.title+'</h2><p>'+e.quote+'</p><div class="feedback">'+(first?'２周目の最初の分岐で「もうひとつの視点」を読めます。'+book.extra:e.ok?'この本で見つけた結末　'+log.finished.length+' / '+book.list.length:'途中で物語が終わりました。'+(!unlocked(book)?'「完」にたどり着くと２周目が開きます。':''))+'</div>'+btn('results',icon('stats')+' '+progressLine(book)+icon('next'),'finalrate')+bonusNotice(ni-1,old)+'<nav class="actions">'+(revealed?btn('choose:28',icon('book')+' 隠し第29巻を読む　解放！','primary'):canNext?btn('choose:'+ni,icon('book')+' 第'+(ni+1)+'巻を読む'+(first?'　解放！':''),'primary'):'')+(e.ok?btn('start',first?'２周目を始める':'もう一度読む',canNext?'':'primary'):'')+nightLink(book)+btn('retry','直前の選択からやり直す',e.ok?'':'primary')+'<div class="sub">'+btn('branch','分岐')+btn('album','結末の記録')+btn('home','本棚へ')+'</div><details><summary>私の選択を振り返る</summary>'+choicesNote(state.path)+trace.map((s,i)=>'<p>'+pad(i+1)+'　'+s+'</p>').join('')+'</details></nav></section>'
+ app.innerHTML='<section class="final '+(e.ok?'happy':'bad')+'"><div class="ename">'+book.title+'　／　結末 '+pad(book.list.indexOf(x)+1)+'</div><div class="sign">'+(e.ok?'完':'未完')+'</div><strong>─　'+type+'　─</strong><h2>'+e.title+'</h2><p>'+e.quote+'</p><div class="feedback">'+(first?'２周目の最初の分岐で「もうひとつの視点」を読めます。'+book.extra:e.ok?'この本で見つけた結末　'+log.finished.length+' / '+book.list.length:'途中で物語が終わりました。'+(!unlocked(book)?'「完」にたどり着くと２周目が開きます。':''))+'</div>'+btn('results',icon('stats')+' '+progressLine(book)+icon('next'),'finalrate')+bonusNotice(ni-1,old)+'<nav class="actions">'+(x===1?afterLetter.button('end'):'')+(revealed?btn('choose:28',icon('book')+' 隠し第29巻を読む　解放！','primary'):canNext?btn('choose:'+ni,icon('book')+' 第'+(ni+1)+'巻を読む'+(first?'　解放！':''),'primary'):'')+(e.ok?btn('start',first?'２周目を始める':'もう一度読む',canNext?'':'primary'):'')+nightLink(book)+btn('retry','直前の選択からやり直す',e.ok?'':'primary')+'<div class="sub">'+btn('branch','分岐')+btn('album','結末の記録')+btn('home','本棚へ')+'</div><details><summary>私の選択を振り返る</summary>'+choicesNote(state.path)+trace.map((s,i)=>'<p>'+pad(i+1)+'　'+s+'</p>').join('')+'</details></nav></section>'
 }
 function options(){
  const full=document.fullscreenEnabled?btn('full',icon('full')+' <span>'+screenLabel()+'</span>'):'';
@@ -246,7 +248,7 @@ document.addEventListener('fullscreenchange',()=>{
  if(label)label.textContent=screenLabel()
 });
 function help(){
- pop('遊び方','<h4>表紙を選んで、物語を開こう。</h4><p>途中で閉じても、本棚の「つづきから」で最後のページへ戻れます。右上のしおりを押すと、読み返したい場所を別に１か所残せます。</p><p>本棚の「結果を見る」で、各巻の「完」の達成率や未完の数を確認できます。同じ結末は何度読んでも１種類として数えます。</p><p>本棚は左右の矢印やスワイプで移動できます。本文を押すと次のページへ。文字が出ている間に押すと全文を表示します。選択肢が出たら、好きな行動を選んでください。</p><p>選択肢は2〜4つ。誰に会ったか、何を手に入れたか、どの結末を見たかで変わります。「未完 / BAD END」でも結末は記録されます。直前の選択からやり直せます。「完 / CLEAR」で、次の巻と、この巻の新しい選択肢が開きます。すべての結末を集める必要はありません。</p><p>一度「完」にたどり着いたら、最初の分岐で「もうひとつの視点」を開いてみてください。名前が二つ出たら、切り替えて読み比べられます。第3巻は証言を突き合わせた先にも別の視点が隠れています。</p><p>名前の横の波形を押すと、そのページの音をもう一度聞けます。前のページの音は「履歴」からどうぞ。夜の章では、二つの波形を見比べて、音の数や間隔も確かめてみてください。設定では音楽と効果音を別々に調節できます。怖い演出が苦手なときは「怖い音」をオフにしてください。音を消しても、文章だけで謎を解けます。</p><p>第2巻からは本編の「完」で、その巻だけの「夜の章」も開きます。怪談や推理が好きなときにどうぞ。記録としおりは本編とは別々です。</p><p>各巻の「完」が25％増えるごとに、人物メモ、秘密の日記、挿絵、後日談が順番に開きます。第1〜28巻で本編の「完」をすべて集めると、最後の棚にもう一冊、特別な物語が現れます。</p><p>各巻の「分岐」から、読んだ選択肢へ戻れます。「既読」は次の未読ページか選択肢まで進みます。記録は本ごとにこのブラウザに自動保存されます。</p><small>キーボード　Enter で次へ、← で前へ、数字か A〜D で選択、Esc でメニュー。音は操作後に流れます。</small>')}
+ pop('遊び方','<h4>表紙を選んで、物語を開こう。</h4><p>途中で閉じても、本棚の「つづきから」で最後のページへ戻れます。右上のしおりを押すと、読み返したい場所を別に１か所残せます。</p><p>本棚の「結果を見る」で、第1〜28巻のクリア率と次の目標を確認できます。「すべての結末」を押すと、隠し巻、夜の章、未完や別視点の記録も開きます。各巻の達成率は本編の「完」で計算します。同じ結末は一度だけ数えます。</p><p>本棚は左右の矢印やスワイプで移動できます。本文を押すと次のページへ。文字が出ている間に押すと全文を表示します。選択肢が出たら、好きな行動を選んでください。</p><p>選択肢は2〜4つ。誰に会ったか、何を手に入れたか、どの結末を見たかで変わります。「未完 / BAD END」でも結末は記録されます。直前の選択からやり直せます。「完 / CLEAR」で、次の巻と、この巻の新しい選択肢が開きます。すべての結末を集める必要はありません。</p><p>一度「完」にたどり着いたら、最初の分岐で「もうひとつの視点」を開いてみてください。名前が二つ出たら、切り替えて読み比べられます。第3巻は証言を突き合わせた先にも別の視点が隠れています。</p><p>名前の横の波形を押すと、そのページの音をもう一度聞けます。前のページの音は「履歴」からどうぞ。夜の章では、二つの波形を見比べて、音の数や間隔も確かめてみてください。設定では音楽と効果音を別々に調節できます。怖い演出が苦手なときは「怖い音」をオフにしてください。音を消しても、文章だけで謎を解けます。</p><p>第2巻からは本編の「完」で、その巻だけの「夜の章」も開きます。怪談や推理が好きなときにどうぞ。記録としおりは本編とは別々です。</p><p>各巻の「完」が25％増えるごとに、人物メモ、秘密の日記、挿絵、後日談が順番に開きます。第1〜28巻で本編の「完」をすべて集めると、最後の棚にもう一冊、特別な物語が現れます。</p><p>各巻の「分岐」から、読んだ選択肢へ戻れます。「既読」は次の未読ページか選択肢まで進みます。記録は本ごとにこのブラウザに自動保存されます。</p><small>キーボード　Enter で次へ、← で前へ、数字か A〜D で選択、Esc でメニュー。音は操作後に流れます。</small>')}
 function act(raw){
  let [a,v,detail,origin]=raw.split(':');let i=Number(v);
  if(a==='sound'||a==='toggle'){opts.sound=!opts.sound;if(opts.sound)awaken();volume();persist();document.querySelectorAll('[data-do="sound"]').forEach(x=>x.outerHTML=soundButton());if(a==='toggle')refreshPreferences();return}
@@ -262,7 +264,7 @@ function act(raw){
  if(a==='saveMark')cue('bookmark');
  else if(!['go','auto','back','skip','pick','to','continue','retry','start','investigate','resumeLast'].includes(a))cue('touch');
  if(a==='choose'&&mode!=='shelf'&&opened(i))shelf();
- const fn={release:()=>releaseNotes(v),view:()=>showView(i,Number(detail)),resumeLast,go:advance,back,choose:()=>choose(i),index:list,close,home:shelf,start:()=>jump([book.start]),continue:render,pick:()=>pick(i),retry,skip:fastForward,night:nightMenu,investigate:()=>investigate(v),clues:clueNotes,compact:()=>showMap(compact,chartLog),mapback:()=>showMap(branch,chartLog),saveMark,goMark,album,history:historyPage,branch:()=>showMap(branch),to:()=>resumeBranch(v),endinfo:()=>endInfo(i,Number(detail),origin==='1'),options,help,
+ const fn={mail:()=>afterLetter.read(i,detail),visitNight:()=>{if(opened(i)&&library[i]?.night&&unlocked(library[i])){if(mode!=='shelf')shelf();choose(i);nightMenu()}},release:()=>releaseNotes(v),view:()=>showView(i,Number(detail)),resumeLast,go:advance,back,choose:()=>choose(i),index:list,close,home:shelf,start:()=>jump([book.start]),continue:render,pick:()=>pick(i),retry,skip:fastForward,night:nightMenu,investigate:()=>investigate(v),clues:clueNotes,compact:()=>showMap(compact,chartLog),mapback:()=>showMap(branch,chartLog),saveMark,goMark,album,history:historyPage,branch:()=>showMap(branch),to:()=>resumeBranch(v),endinfo:()=>endInfo(i,Number(detail),origin==='1'),options,help,
  extras:()=>bonusShelf(i,detail,origin),leaf:()=>readLeaf(i,detail,origin,Number(raw.split(':')[4])),results,resultsBack:()=>results(true),
  volume:()=>{if(detail===undefined)resultScroll=$('.scroll').scrollTop;album(i,detail!=='0')},
  auto:()=>{if(auto)stop();else{auto=true;$('#au').innerHTML=icon('stop')+'停止';runAuto()}},

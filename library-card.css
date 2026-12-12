@@ -1,0 +1,116 @@
+/* Letters on the classroom's ruled writing paper. */
+.actions .postlink,.postlink{display:flex;align-items:center;text-align:left;gap:12px;width:100%;
+ border-radius:8px;padding:12px 14px;border:1px solid #fbdaa69c;background:linear-gradient(115deg,#403245,#292338);
+ color:#ffe4c5;font:500 15px/1.55 var(--min);letter-spacing:.025em}
+.postlink small{display:block;margin-top:3px;font:12px var(--sans);color:#f2ddcd}
+.postlink svg:first-child{width:23px;height:23px;flex:none}.postlink svg:last-child{margin-left:auto;flex:none;width:15px}
+.postlink+.slim{margin-top:14px}
+.letterbox{width:min(510px,94vw)}
+.letterbox .scroll{padding:13px 5% 18px}
+.stationery{--paper:#fff4de;--rule:2em;position:relative;background:linear-gradient(145deg,#fff9eb,var(--paper) 85%);border-radius:2px 3px 14px 3px;
+ box-shadow:0 3px 12px #08092360,inset 0 0 24px #ceab8130;color:#3b2b38;
+ border-left:5px double #d49788;padding:17px 6% 21px;font-size:calc(16px * var(--size));overflow-wrap:anywhere;line-break:strict}
+.stationery:after{content:"";position:absolute;right:0;bottom:0;width:26px;height:26px;
+ background:linear-gradient(135deg,#a5825700 42%,#dcb98c6b 50%,#fff8dc 52%,#e6c99e 70%,#eddbb8);border-radius:6px 0 11px}
+.dateline{display:flex;align-items:center;justify-content:space-between;color:#8e4850;font:500 12px var(--sans);letter-spacing:.1em;padding-bottom:9px;border-bottom:2px solid #ad696e42}
+.letterbox .scroll .stationery h3{font-size:1.1em;letter-spacing:.06em;line-height:1.6;margin:14px 0 8px;color:#6d3545;text-wrap:balance}
+.letterbox .stationery p,.stationery blockquote{font:inherit;line-height:var(--rule);margin:.56em 0;white-space:pre-line;letter-spacing:.035em;
+ background:repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px),#aba6a362 calc(var(--rule) - 1px) var(--rule))}
+.stationery blockquote{background:#d1c7ac30;border-left:2px solid #bc9185;padding:5px 12px;color:#675350}
+.stationery blockquote.reply{background:#eab2ae24;color:#713046}
+.letterbox .stationery p,.stationery blockquote{word-break:auto-phrase;text-wrap:pretty}
+.stationery .signature{text-align:right;color:#804256;font-size:.96em}
+.mailactions{margin-top:15px}
+.mailactions .replychoice{padding-block:12px;text-align:left;line-height:1.6}
+.mailactions .replychoice small{color:var(--gold);padding-left:8px;white-space:nowrap}
+.mailactions .mailback{border-color:transparent;background:none;width:max-content;justify-self:center}
+@media(max-width:365px){
+ .letterbox .ptop h2{font-size:14px}
+ .stationery{padding:12px 5% 16px;font-size:calc(15px * var(--size))}
+ .actions .postlink,.postlink{font-size:14px;gap:7px;padding-inline:9px}
+ .letterbox .scroll{padding-inline:4%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .letterbox .stationery{--rule:1.8em;padding-block:12px 15px}
+}
+/* A miniature bookshelf fills in with the colors of the volumes read. */
+.shelf .report{padding:7px 14px;min-height:48px;gap:10px;text-align:left}
+.report span{line-height:1.2}
+.report small{display:block;font:11px/1.35 var(--sans);margin-top:3px;letter-spacing:.035em;color:#ffefd9}
+.report svg{width:1.5em;height:1.5em}
+@media(max-width:365px){
+ .shelf .report{gap:7px;padding-inline:9px}
+ .report small{font-size:10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .shelf .report{min-height:36px;font-size:13px}
+ .report small{display:none}
+}
+.reader-card{position:relative;overflow:hidden;isolation:isolate;padding:18px 20px 0;border:1px solid #eac59873;border-radius:12px;
+ background:radial-gradient(ellipse at 88% 10%,#82588573,transparent 61%),linear-gradient(130deg,#312846,#181d3b 68%);box-shadow:inset 0 0 20px #cfa18b0a}
+.reader-card:before{content:"";position:absolute;top:-100px;right:-68px;width:190px;aspect-ratio:1;border:1px solid #fddcb243;
+ border-radius:50%;box-shadow:0 0 0 8px #b89aba0d,0 0 0 9px #fddcb226;z-index:-1}
+.reader-card:after{content:"✦";font-size:19px;color:var(--gold);text-shadow:16px -20px 0 #f4cf9d70,-15px 14px 0 #f4cf9d70;position:absolute;right:36px;top:41px;z-index:-1}
+.cardlead{display:flex;gap:20px;align-items:center}
+.ring{height:95px;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center;position:relative;
+ background:conic-gradient(#ffdeb0 var(--fill),#fff2 var(--fill));box-shadow:0 0 0 1px #ffeece40,0 0 24px #e9a87a12}
+.ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:#28243f;border:1px solid #ffddbf63;box-shadow:inset 0 0 0 3px #242038,inset 0 0 0 4px #ffddbf20}
+.ring span{position:relative;font:27px Georgia,serif;color:var(--gold);font-variant-numeric:lining-nums}
+.ring small{color:inherit;font:15px Georgia,serif;margin-left:2px}
+.booktotal{display:grid;gap:3px;color:var(--white)}
+.booktotal>span{font:600 15px var(--sans);letter-spacing:.1em}
+.booktotal>b{font:33px Georgia,serif;color:var(--gold)}
+.booktotal>b small{font-size:17px;color:inherit}
+.booktotal>small{font:13px/1.5 var(--sans)}
+.stamped{border-color:var(--gold)}
+.stamped .booktotal>small,.congrats{color:var(--gold);font-weight:700;letter-spacing:.12em}
+.spines{display:flex;gap:3px;height:32px;align-items:flex-end;box-shadow:0 2px #edc69f80,0 4px #160f2959;margin:14px 0 3px;padding:0 2px}
+.spines i{flex:1;position:relative;background:#f3edff0a;border-radius:2px 2px 0 0;border:1px solid #eee2ff48;border-bottom:0}
+.spines i:nth-child(7n):not(:last-child){margin-right:4px}
+.spines .readbook{background:linear-gradient(90deg,#fff5,#0002 78%),var(--spine);border-color:var(--spine)}
+.spines .gold{background:linear-gradient(120deg,#ffc78b,#ffedbe 55%,#e8ad71);box-shadow:0 0 8px #e3af7459}
+.spines i:is(.readbook,.gold):after{content:"";position:absolute;left:0;right:0;top:16%;bottom:12%;border-block:2px solid #241a405c}
+.nextread{display:grid;width:100%;grid-template-columns:30px 1fr 18px;gap:11px;align-items:center;padding:13px 0;text-align:left}
+.nextread:focus-visible{outline-offset:-2px}
+.nextread small{font:12px/1.45 var(--sans);color:var(--gold);letter-spacing:.04em}
+.nextread img{width:30px;border-radius:2px;aspect-ratio:2/3;object-fit:cover;box-shadow:2px 3px 5px #0b0b2080}
+.nextread b{display:block;margin-top:4px;font-size:15px;line-height:1.55;letter-spacing:.025em}
+.nextread svg{color:var(--gold);width:17px}
+.congrats{text-align:center;font:14px var(--sans)}
+.cardstats{display:flex;text-align:center;padding:14px 0;line-height:1.45}
+.cardstats>div{flex:1}
+.cardstats>div+div{border-left:1px solid var(--line)}
+.cardstats b{display:inline-block;font:17px var(--sans);color:var(--gold);font-variant-numeric:tabular-nums}
+.cardstats small{display:block;margin-bottom:3px}
+.cardstats em{font:12px var(--sans);margin-left:8px;color:#e6e4f7}
+.collection{margin:0;padding:0 12px;border-radius:7px;background:#10132b77;border:1px solid #fff1}
+.collection summary{display:flex;align-items:center;gap:9px;list-style:none;line-height:1.5;min-height:46px;color:#fff3de}
+.collection summary::-webkit-details-marker{display:none}
+.collection summary b{color:var(--gold);font-weight:500}
+.collection summary span{margin-left:auto}
+.collection summary:after{content:"";width:7px;height:7px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg);margin:0 3px 4px}
+.collection[open] summary:after{transform:rotate(225deg);margin-block:5px 0}
+.collection>div{display:grid;grid-template-columns:auto 6em 4.3em;font:13px/1.6 var(--sans);font-variant-numeric:tabular-nums;border-top:1px solid #ffffff15;padding-block:9px}
+.collection>div>:not(:first-child){text-align:right}
+.collection>div b{color:var(--gold)}
+.results .collection p{margin:0 0 12px;color:#c6c8dd;font:12px/1.6 var(--sans)}
+.results .scroll .volumeheading{margin:18px 0 4px;color:var(--gold);font-size:17px}
+@media(max-width:440px){
+ .reader-card{padding:14px 14px 0}
+ .reader-card:after{right:19px;top:33px;font-size:14px}
+ .cardlead{gap:14px}
+ .ring{height:82px}.ring span{font-size:23px}.ring small{font-size:12px}
+ .booktotal>span{font-size:14px}.booktotal>b{font-size:30px}
+ .spines{height:26px;gap:2px}
+ .nextread{grid-template-columns:25px 1fr 16px;gap:8px;padding-block:11px}
+ .nextread img{width:25px}.nextread b{font-size:14px}
+ .cardstats b{font-size:15px}.cardstats small{font-size:12px}
+}
+@media(max-width:365px){
+ .reader-card{padding-inline:10px}.reader-card:after{display:none}
+ .ring{height:75px}.ring span{font-size:21px}.booktotal>small{font-size:12px}
+ .nextread b,.collection summary{font-size:13px}
+ .collection>div,.collection p{font-size:12px}
+ .cardstats small{font-size:11px}.cardstats em{margin-left:5px;font-size:11px}
+ .collection{padding-inline:8px}
+}
