@@ -73,6 +73,46 @@ with sync_playwright() as pw:
     p.reload()
     assert p.evaluate('library.every(b=>unlocked(b)&&record(b).finished.length===2)')
     assert p.locator('.display [data-do="choose:27"]').count()==1
+    # Follow the new branches from the beginning using only available actions.
+    extra=p.evaluate("""()=>{
+      const tap=k=>{
+        const root=panel.open?panel:app;
+        const btn=root.querySelector('[data-do="'+k+'"]');
+        if(!btn)throw Error('Missing button '+k);btn.click()
+      };
+      const route=(id,goal,path=[])=>{
+        const n=nodes[id],next=n.next,here=[...path,id];
+        if(typeof next==='number')return goal===next?here:null;
+        if(typeof next==='string')return route(next,goal,here);
+        for(const item of available(n,here)){
+          const found=route(item.to,goal,here);
+          if(found)return found
+        }
+      };
+      let found=0;
+      for(const [i,b] of library.entries()){
+        for(const end of b.list.filter(n=>n>10000)){
+          tap('index');tap('choose:'+i);tap('start');
+          const path=route(book.start,end);
+          if(!path)throw Error('Not available '+end);
+          for(let j=0;j<130&&mode!=='ending';j++){
+            if(mode==='question'){
+              const n=currentNode(),to=path[path.indexOf(n.id)+1];
+              tap('pick:'+available(n).findIndex(a=>a.to===to))
+            }else tap('go');
+          }
+          if(state.end!==end||!log.finished.includes(end))throw Error('Not saved '+end);
+          const expected=book.list.filter(x=>ends[x].ok&&log.finished.includes(x)).length;
+          if(tally(book).count!==expected)throw Error('Wrong total '+end);
+          tap('home');found++;
+        }
+      }
+      return found
+    }""")
+    assert extra==118,extra
+    p.reload()
+    assert p.evaluate('library.every(b=>b.list.filter(x=>x>10000).every(x=>record(b).finished.includes(x)))')
+    print('PASS',extra,'new endings through the UI including replay branches')
     assert not errors,errors
     print('PASS',count,'books, incomplete and clear, unlock, persistence, no page errors')
     browser.close()
