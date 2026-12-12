@@ -104,7 +104,7 @@ function bonusShelf(i,back,result){
 function gallery(b,i){
  if(b===lastBook)return ['shelf','letter','class','alone','library','walk'];
  return [['cover','letter','court','library','friend','walk','promise'],['wash','cafe2','girls','braid','sea','station','rain'],['booth','lemon','witness','mic','chair','window','exit']][i]||
-    [b.cover,'art'+(i+1),({5:'jewel',6:'paper',12:'anime',25:'manga'})[i]].filter(Boolean)
+    [b.cover,'art'+(i+1),'memory'+(i+1),({5:'jewel',6:'paper',12:'anime',25:'manga'})[i]].filter(Boolean)
 }
 function readLeaf(i,back,result,j){
  const b=library[i];if(!b||!opened(i)||!(j>=0&&j<rewardCount(b)))return;
@@ -142,7 +142,8 @@ function chartRow(key,path){
  const n=nodes[path.at(-1)],choices=available(n,path);
  const picked=choices.filter(a=>log.visited.includes(n.id+'-'+a.to)).length;
  const here=path.every((x,i)=>x===state?.path[i])&&state.path.slice(path.length).every(x=>!nodes[x].next?.a);
- return btn('to:'+key,'<span><small>'+(atNight()?n.pages.at(-1).place:n.title)+(here?'　◆ ここまで':'')+'</small>'+n.next.q+'</span><small>'+picked+' / '+choices.length+' '+icon('next')+'</small>','jumpnode'+(here?' current':''))
+ return btn('to:'+key,'<span><small>'+(atNight()?n.pages.at(-1).place:n.title)+(here?'　◆ ここまで':'')+'</small>'+n.next.q+'</span><small>'+picked+' / '+choices.length+' '+icon('next')+'</small>','jumpnode'+(here?' current':''))+
+   (n.id==='kanon'&&choices.length<4&&extras.allowed('sleeve')?btn('side:sleeve',sleeveTitle(),'sleevebranch'):'')
 }
 function branch(){
  const paths=Object.entries(log.routes);
@@ -190,17 +191,31 @@ function compact(){
  });
  pop('分岐一覧',btn('mapback',icon('map')+' チャート','slim')+rows.join(''),'treemap')
 }
-function saveMark(){
- log.mark={path:[...state.path],p:state.p};if(state.margin)log.mark.margin=state.margin;
- stop();persist();close();if($('.markhere'))$('.markhere').outerHTML=bookmarkButton();
+let shownMark;
+function saveMark(overwrite=false){
+ stop();
+ const remote=store.otherMark(log);
+ if(!overwrite&&(remote||shownMark!==JSON.stringify(log.mark))&&(log.mark||remote)){
+   store.refresh();
+   return pop('しおりが更新されています','<p>別のタブで「'+nodes[(remote||log.mark).path.at(-1)].title+'」にしおりを挟みました。どちらを残しますか？</p><div class="actions">'+btn('keepMark','別のタブのしおりを残す','primary')+btn('overwrite','今のページに挟み直す')+'</div>')
+ }
+ const old=log.mark;
+ log.mark=stamp({path:[...state.path],p:state.p});
+ if(state.margin)log.mark.margin=state.margin;
+ if(state.thirteenth)log.mark.thirteenth=state.thirteenth;
+ if(!persist()){
+   log.mark=old;close();toast('しおりは保存できませんでした');return
+ }
+ shownMark=JSON.stringify(log.mark);
+ close();if($('.markhere'))$('.markhere').outerHTML=bookmarkButton();
  toast('「'+currentNode().title+'」にしおりを挟みました')
 }
-function goMark(){if(log.mark)jump(log.mark.path,log.mark.p,log.mark.margin)}
+function goMark(){if(log.mark)jump(log.mark.path,log.mark.p,log.mark.margin,log.mark.thirteenth)}
 function markLink(){
  return log.mark?btn('goMark',icon('mark')+' しおりから　<span>'+nodes[log.mark.path.at(-1)].title+'</span>'):''
 }
 // A former question page can share its number with newly appended prose.
-function pageKey(n,i){return n.id+':'+(n.pages[i]?.deep?'deep:':n.pages[i]?.added?'added:':'')+i}
+function pageKey(n,i){return n.pages[i]?.uid||n.id+':'+(n.pages[i]?.deep?'deep:':n.pages[i]?.added?'added:':'')+i}
 function fastForward(){
  stop();finishText();
  while(true){
@@ -208,7 +223,7 @@ function fastForward(){
    if(state.p+1<n.pages.length){
      if(!log.read.includes(pageKey(n,state.p+1)))break;
      state.p++;
-   }else if(typeof n.next==='string'&&log.read.includes(n.next+':0')){
+   }else if(typeof n.next==='string'&&log.read.includes(pageKey(nodes[n.next],0))){
      state.path.push(n.next);state.p=0
    }else break
  }

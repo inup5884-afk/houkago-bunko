@@ -71,7 +71,7 @@ const bookArt=(()=>{
      if(pair)put(x+14*k,y-6*k,bird,.64*k,15,.7);
      if(answered)put(x+22*k,y+2*k,bird,k*.45,-12,.64)
    }
-   const tall=/^(art|v)\d+$/.test(pic);
+   const tall=/^(art|v|memory)\d+$/.test(pic);
    if(tall){
      const detail={
       4:[moth,44,98],5:[maple,115,71],6:[petal,114,136],7:[shine,101,72],8:[moth,73,102],

@@ -47,11 +47,23 @@ assert(nodes.photoWhy.pages.some(p=>p.line.includes('……え？')));
 const pages=Object.values(nodes).flatMap(n=>n.pages);
 assert(library.every(b=>nodes[b.start].pages.filter(p=>p.added).length>=3));
 assert.equal(pages.filter(p=>p.added).length,110);
-assert.equal(pages.length,3064);
+assert.equal(pages.filter(p=>!p.interlude).length,3064);
+assert.equal(pages.length,4635);
+for(const [i,b] of library.entries()){
+  assert(b.list.some(id=>ends[id].kind==='true'),b.id+' missing true ending');
+  if(i<3)continue;
+  const root=nodes[b.start];
+  assert(root.pages.some(p=>p.accent)&&root.next.a.every(a=>nodes[a.to].pages.some(p=>p.interlude)));
+  if(i<28)assert(root.pages.some(p=>p.pic==='memory'+(i+1)));
+}
+for(const n of Object.values(nodes)){
+  const keys=n.pages.flatMap(p=>p.uid?[p.uid]:[]);
+  assert.equal(keys.length,new Set(keys).size,n.id+' reused page key');
+}
 assert.equal(pages.filter(p=>p.deep).length,137);
 const bank=Function(fs.readFileSync('effects.js','utf8')+';return effects')();
 const scored=pages.filter(p=>p.sfx);
-assert.equal(scored.length,598);
+assert.equal(scored.length,624);
 assert.equal(new Set(scored.map(p=>p.sfx)).size,112);
 for(const page of scored)assert(bank.bank[page.sfx],page.sfx);
 for(const [k,v] of Object.entries(bank.bank)){
@@ -98,8 +110,8 @@ assert.equal(sides.flatMap(s=>s.choices).length,95);
 assert.equal(sides.reduce((sum,s)=>sum+s.pages.length+s.choices.reduce((m,x)=>m+x[3].split('~').length,0),0),338);
 assert.equal(voiceInk.problems.length,0,voiceInk.problems.join(', '));
 const tinted=pages.filter(p=>voiceInk.score(p).length);
-assert.equal(tinted.length,261);
-assert.equal(tinted.flatMap(p=>voiceInk.score(p)).length,279);
+assert.equal(tinted.length,313);
+assert.equal(tinted.flatMap(p=>voiceInk.score(p)).length,331);
 for(const b of library){
  assert(nodes[b.start].pages.some(p=>voiceInk.score(p).length),b.id);
  if(b.night)assert(nodes[b.night.start].pages.some(p=>voiceInk.score(p).length),b.night.id)

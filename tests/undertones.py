@@ -62,7 +62,7 @@ with sync_playwright() as pw:
           const bad=[],section=$('.text'),line=$('#line');
           for(const n of Object.values(nodes))for(const [j,page] of n.pages.entries()){
             if(!voiceInk.score(page).length)continue;
-            document.body.dataset.short=/^(v|art)[0-9]+$/.test(page.pic)?'yes':'no';
+            document.body.dataset.short=/^(v|art|memory)[0-9]+$/.test(page.pic)?'yes':'no';
             $('.hud>div').innerHTML='<small>'+page.place+'</small><div>'+n.title+'</div>';
             $('.speaker').innerHTML='<span class="voice">'+(page.who||'主人公')+'</span><i></i>'+pageReplay(page.sfx)+'<small>02 / 12</small>';
             line.replaceChildren();writeLine(page);
@@ -77,5 +77,5 @@ with sync_playwright() as pw:
         }""")
         assert not issues,(width,issues[:8])
     assert not errors,errors
-    print('PASS subtle changes on cue, stable text, history, save, three visual settings, reduced motion, side stories and 261 pages at five sizes')
+    print('PASS subtle changes on cue, stable text, history, save, three visual settings, reduced motion, side stories and 313 pages at five sizes')
     browser.close()

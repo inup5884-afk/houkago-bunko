@@ -114,7 +114,9 @@ const voiceInk=(()=>{
    else problems.push(id+' '+line)
  }
  const margin={page2:cue('chill 昨日の私'),page3:cue('uneasy 九秒目')};
- function score(p){return pages.get(p)||(margin[p.ink]?[margin[p.ink]]:[])}
+ function score(p){
+   if(p.accent&&!pages.has(p))add(p,cue(p.accent));
+   return pages.get(p)||(margin[p.ink]?[margin[p.ink]]:[])}
  // Partition the original text without changing its characters, spacing or line breaks.
  function pieces(text,items){
    const runs=[],matches=[];

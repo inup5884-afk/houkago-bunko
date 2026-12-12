@@ -102,7 +102,7 @@ const extras=(()=>{
  function insert(n){
    const k=pageKeyFor(n);
    if(!k||n.pages.length!==12||state.p!==11||state.margin)return false;
-   state.margin=k;mark(k);return true
+   state.margin=k;state.thirteenth=k;mark(k);return true
  }
  function pagePrompt(){
    let k,label;
@@ -137,7 +137,7 @@ const extras=(()=>{
      (ready.every(Boolean)?btn('confront','この二つを照らし合わせる　'+selected.length+' / 2','connectfacts',
        selected.length===2&&Math.floor(selected[0]/2)!==Math.floor(selected[1]/2)?'':'disabled'):
        '<p class="profilehint">最初の選択で二人の話を別々に聞いてみよう。前の周で聞いた証言も残ります。</p>'),'detective');
-   voiceInk.still(panel.querySelector('.scroll'),sideStories.lamp)
+   pen.still(panel.querySelector('.scroll'),sideStories.lamp)
  }
  function compare(){
    if(!allowed('lamp')||selected.length!==2||Math.floor(selected[0]/2)===Math.floor(selected[1]/2))return;
@@ -152,8 +152,23 @@ const extras=(()=>{
  function tick(){
    cancel();
    if(document.hidden||!panel.open||!session?.waiting)return;
+   const message=panel.querySelector('.silence'),area=panel.querySelector('.scroll');
+   if(!message||!area)return;
+   const visible=()=>{
+     const r=area.getBoundingClientRect();
+     return [message,...panel.querySelectorAll('.answer')].every(el=>{
+       const box=el.getBoundingClientRect();
+       return box.height>0&&box.top>=Math.max(0,r.top)-1&&box.bottom<=Math.min(innerHeight,r.bottom)+1
+     })
+   };
+   if(!visible()){
+     message.firstChild.textContent='自動進行を一時停止中　残り ';
+     timer=setTimeout(tick,350);return
+   }
+   message.firstChild.textContent='そのまま待つと、沈黙の続きへ　';
    timer=setTimeout(()=>{
      if(!panel.open||!session?.waiting||document.hidden||!panel.querySelector('.silence'))return;
+     if(!visible()){tick();return}
      if(--session.left<=0){if(session.key==='quiet')chooseAnswer(3);else show('sleeve');return}
      panel.querySelector('.silence b').textContent=session.left;tick()
    },1000)
@@ -193,9 +208,9 @@ const extras=(()=>{
        (ans?'選んだ先で':'寄り道')+'　'+pad(p+1)+' / '+pad(pages.length))+'</small><p>'+pages[p].replaceAll('／','<br>')+'</p>'+
      (ask&&!compareState?'<h4>'+s.ask+'</h4>':'')+(waiting?waitLine():'')+
      (end?'<small>この短編の結末　'+found(key).length+' / '+s.choices.length+'</small>':'')+'</article>';
-   pop('巻末の寄り道',content+'<div class="actions sideactions">'+controls.join('')+'</div>','sideread'+(end?' sideend':''));
-   if(ask&&!compareState)voiceInk.still(panel.querySelector('.sidebody'),s);
-   if(waiting)tick()
+   pop('巻末の寄り道',content+'<div class="actions sideactions">'+controls.join('')+'</div>','sideread'+(waiting?' timed':'')+(end?' sideend':''));
+   if(ask&&!compareState)pen.still(panel.querySelector('.sidebody'),s);
+   if(waiting){panel.querySelector('.scroll').addEventListener('scroll',tick);tick()}
  }
  function chooseAnswer(i){
    if(!session||!panel.open||!panel.classList.contains('sideread')||session.choice!==-1)return;
@@ -223,5 +238,5 @@ const extras=(()=>{
  function newsAtEnd(){
    const v=bookNo();return v===1?news(1):news(v-1)
  }
- return {input,option,history,historyMark,linked,insert,extraPage,pagePrompt,allowed,indexButton,caseButton,deliveries,newsAtEnd,leave,tick}
+ return {found,pageKeyFor,input,option,history,historyMark,linked,insert,extraPage,pagePrompt,allowed,indexButton,caseButton,deliveries,newsAtEnd,leave,tick}
 })()

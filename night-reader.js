@@ -21,6 +21,11 @@ function resumeBranch(key){
  if(!chartLog?.routes[key])return;
  log=chartLog;const path=log.routes[key];jump(path,nodes[path.at(-1)].pages.length)
 }
+function nightPlace(pos){
+ const n=nodes[pos.path.at(-1)];
+ const place=n.pages[pos.p]?.place||n.pages.at(-1).place||n.title;
+ return place+'　'+(pos.margin?'13 / 12':pos.p===n.pages.length?'選択へ':pad(pos.p+1)+' / '+pad(n.pages.length))
+}
 function nightMenu(){
  const c=book?.night;
  if(!c||!unlocked(book))return;
@@ -30,9 +35,9 @@ function nightMenu(){
    return '<details class="nightrecord"><summary>'+pad(j+1)+'　'+(found?(e.ok?'完':'未完')+'　'+e.title:'？？？　ヒントを見る')+'</summary><p>'+(found?e.quote:e.hint)+'</p></details>'
  }).join('');
  const head='<div class="casehead" style="--scene:url('+asset(c.pic)+')"><small>'+c.genre+'　怖さ '+['','★☆☆','★★☆','★★★'][c.level]+'</small><h3>'+c.title+'</h3><p>'+c.teaser+'</p></div>';
- const actions=(r.save&&!r.save.end?btn('investigate:resume','つづきから　<span>'+nodes[r.save.path.at(-1)].place+'</span>','primary'):'')+
+ const actions=(r.save&&!r.save.end?btn('investigate:resume','つづきから　<span>'+nightPlace(r.save)+'</span>','primary'):'')+
  btn('investigate:start','夜の章をはじめから読む',r.save&&!r.save.end?'':'primary')+
- (r.mark?btn('investigate:mark','しおりから　<span>'+nodes[r.mark.path.at(-1)].place+'</span>'):'')+
+ (r.mark?btn('investigate:mark','しおりから　<span>'+nightPlace(r.mark)+'</span>'):'')+
  (Object.keys(r.routes).length?btn('investigate:branch',icon('map')+' 夜の分岐チャート'):'');
  pop('第'+pad(library.indexOf(book)+1)+'巻　夜の章',head+'<div class="actions">'+actions+'</div><div class="rnums nightstats">完 '+s.count+' / '+s.total+'（'+s.pct+'%）<small>未完 '+s.bad+' / '+s.others+'</small></div>'+details+
  '<p class="explain">本編とは別に記録します。夜の章を読まなくても、次の巻やおまけは開きます。</p>'+btn('choose:'+library.indexOf(book),'本編の表紙に戻る','slim'),'extras nightmenu')

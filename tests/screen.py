@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     assert p.evaluate("document.body.dataset.visuals==='soft'")
     tap('menu');tap('options');tap('visual:full');tap('close')
     p.evaluate("""()=>{
-       window.atPage=(n,i)=>{opts.instant=true;jump([n],i-1)};
+       window.atPage=(n,i)=>{opts.instant=true;const pages=nodes[n].pages;jump([n],pages.indexOf(pages.filter(p=>!p.interlude)[i-1]))};
        for(const b of library)record(b).finished=b.list.filter(x=>ends[x].ok);
        revealLastBook();shelf();choose(1);atPage('relay',9)
     }""")

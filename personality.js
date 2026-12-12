@@ -42,7 +42,16 @@ const personality=(()=>{
          for(const [id,to] of Object.entries(r.picks||{})){
            byScene.delete(id);byScene.set(id,to)
          }
-         for(const [id,to] of byScene)add(label,option(id,to));
+         // The seven-day story creates a node per route. Its two daily
+         // actions are shared. A special route still has its own choice.
+         const latest=new Map();
+         for(const [id,to] of byScene){
+           const day=id.match(/^v13_([ab]{1,6})$/);
+           const shared=day&&nodes[id]?.next?.a?.slice(0,2).some(x=>x.to===to||x.legacy===to);
+           const slot=shared?'day'+(day[1].length+1):id;
+           latest.set(slot,[day?label+'・'+(day[1].length+1)+'日目':label,option(id,to)])
+         }
+         for(const entry of latest.values())add(...entry);
          if(vol===b)for(const [key,j] of Object.entries(r.bonusPicks||{})){
            const answer=extras.option(key,j);if(answer)add(label+'・寄り道',answer)
          }
