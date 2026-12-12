@@ -89,7 +89,7 @@ with sync_playwright() as pw:
       volumeAt(1);tap('night');tap('investigate:branch');
       return count
     }""")
-    assert total==87,total
+    assert total==103,total
     shot('tree')
     p.evaluate("""()=>{
       tap('compact');tap('mapback');tap('to:night2_start');

@@ -40,14 +40,32 @@ assert.equal(got.size,Object.keys(ends).length);assert.equal(used.size,Object.ke
 const points=Object.values(nodes).filter(n=>n.next.a).length;
 const good=Object.values(ends).filter(e=>e.ok).length;
 assert.equal(nights.length,28);
-assert.deepEqual([library.length,points,got.size,good],[29,539,425,320]);
+assert.deepEqual([library.length,points,got.size,good],[29,547,441,328]);
 assert.equal(library.slice(0,28).flatMap(b=>b.list).filter(x=>ends[x].ok).length,261);
 assert(nodes.tear.pages.some(p=>p.line.includes('返さないとって')));
 assert(nodes.photoWhy.pages.some(p=>p.line.includes('……え？')));
 const pages=Object.values(nodes).flatMap(n=>n.pages);
 assert(library.every(b=>nodes[b.start].pages.filter(p=>p.added).length>=3));
 assert.equal(pages.filter(p=>p.added).length,110);
-assert.equal(pages.length,2846);
+assert.equal(pages.length,2927);
+const bank=Function(fs.readFileSync('effects.js','utf8')+';return effects')();
+const scored=pages.filter(p=>p.sfx);
+assert.equal(scored.length,587);
+assert.equal(new Set(scored.map(p=>p.sfx)).size,112);
+for(const page of scored)assert(bank.bank[page.sfx],page.sfx);
+for(const [k,v] of Object.entries(bank.bank)){
+  const pcm=bank.render(k);
+  assert(v.name&&pcm.length>10&&pcm.every(x=>Math.abs(x)<=.361),k+' invalid sample');
+  assert(pcm.some(x=>Math.abs(x)>.002),k+' empty');
+}
+const listening=Object.values(nodes).filter(n=>n.clips);
+assert.equal(listening.length,8);
+for(const n of listening){
+  assert(n.clips.length===2&&n.next.a.length===2);
+  for(const [k,label] of n.clips)assert(label&&n.pages.some(p=>p.sfx===k),k+' missing evidence')
+}
+assert.equal(nights.flatMap(b=>b.list).filter(x=>ends[x].ok).length,64);
+console.log(Object.keys(bank.bank).length,'sample checks,',scored.length,'pages with sound effects');
 for(const b of library)assert(viewpoints[b.start]?.length,'missing viewpoint '+b.title);
 for(const [id,views] of Object.entries(viewpoints)){
   const n=nodes[id];assert(n.next.a);

@@ -1,0 +1,38 @@
+#effects{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;
+ mask-image:linear-gradient(#0007,#000 16%,#000 68%,transparent 94%);-webkit-mask-image:linear-gradient(#0007,#000 16%,#000 68%,transparent 94%)}
+body[data-mode=read] #effects:has(.weather){background:linear-gradient(110deg,#c4e9ff0a,transparent 65%)}
+body[data-visuals=soft] :is(#effects,#dust){opacity:.42}
+body[data-visuals=off] :is(#effects,#dust){display:none}
+body[data-visuals=off] #art img{transition:none}
+#effects .accent,#effects .weather{position:absolute;inset:0;animation:veil 1.45s ease-out both}
+#effects .weather{animation:weather-in .43s ease-out}
+.weather i{position:absolute;top:-9%;opacity:var(--alpha);animation:drift linear infinite}
+.petals i{width:12px;height:8px;border-radius:90% 24% 80% 22%;background:linear-gradient(120deg,#ffb7bf,#fff4dc 65%,#ffc0d2);box-shadow:1px 1px 4px #d86d8838;animation-name:petal-down}
+.snow i{width:4px;height:4px;border-radius:50%;box-shadow:0 0 6px #cfedff88;background:#fff}
+.snow i:nth-child(3n){filter:blur(1px)}
+.rain i{width:1.3px;height:46px;border-radius:0 0 60% 60%;animation-name:rain-down;background:linear-gradient(transparent,#ddeaff)}
+.rain i:nth-child(4n){height:72px;opacity:.12}
+#effects .message{background:radial-gradient(ellipse at 85% 48%,#82deff45,transparent 56%),linear-gradient(270deg,#87d6ff24,transparent 72%);animation-duration:1.07s}
+#effects .rings:before,#effects .rings:after{content:"";display:block;position:absolute;left:56%;top:43%;width:min(36vw,290px);aspect-ratio:2;border-radius:50%;border:1px solid #d6f6ffe0;box-shadow:0 1px 15px #d5f6ff40,inset 0 1px 10px #ddf6ff70;animation:echo-ring 1.25s ease-out both}
+#effects .rings:after{animation-delay:.26s}
+#effects .shadow{background:radial-gradient(ellipse at 50% 42%,#19162a19,#070621d9 86%);animation-duration:2.2s}
+#art[data-double=yes]:after{content:"";position:absolute;inset:0;background:var(--back) center 39%/cover no-repeat;
+ filter:hue-rotate(35deg) saturate(.56);opacity:0;animation:double-exposure 1.6s ease-in-out;mask-image:linear-gradient(transparent,#000 16%,#000 72%,transparent)}
+#effects .grain{background:repeating-linear-gradient(0deg,#bce4ff36 0 1px,#16183135 2px 4px);animation-duration:1.02s}
+#effects .grain:after{content:"";display:block;height:13%;background:linear-gradient(transparent,#bef2ff66,transparent);animation:scan .68s ease-out both}
+#effects .shutter{background:linear-gradient(#111127ad 0 44%,transparent 51%,#111127ad 59%);animation-duration:.42s}
+#effects .beats{background:radial-gradient(ellipse at 48% 40%,transparent 36%,#561c36b5 97%);animation:veil .84s ease-out 2}
+#effects .gleam{background:radial-gradient(ellipse at 55% 39%,#ffe7ab64,transparent 50%);animation-duration:1.83s}
+#effects .stage{background:conic-gradient(from 157deg at 50% -19%,transparent,#ffdfa034 11deg,#ffe0ab4a 25deg,transparent 47deg);animation-duration:2.5s}
+#effects .light{background:radial-gradient(ellipse at 36% 34%,#ffedb34f,transparent 62%)}
+@keyframes drift{0%{transform:translate(0,0) scale(var(--z))}48%{transform:translate(4vw,51vh) scale(var(--z))}100%{transform:translate(-2vw,114vh) scale(var(--z))}}
+@keyframes rain-down{from{transform:translate(4vw,0) rotate(8deg) scale(var(--z))}to{transform:translate(-12vh,116vh) rotate(8deg) scale(var(--z))}}
+@keyframes petal-down{0%{transform:translate(5vw,0) rotate(4deg) scale(var(--z))}29%{transform:translate(-6vw,29vh) rotate(155deg) rotateX(70deg) scale(var(--z))}65%{transform:translate(2vw,72vh) rotate(345deg) scale(var(--z))}100%{transform:translate(-12vw,119vh) rotate(520deg) rotateX(50deg) scale(var(--z))}}
+@keyframes echo-ring{from{transform:translate(-50%,-50%) scale(.08);opacity:0}24%{opacity:1}to{transform:translate(-50%,-50%) scale(1.28);opacity:0}}
+@keyframes veil{0%,100%{opacity:0}22%{opacity:1}}
+@keyframes double-exposure{0%,100%{opacity:0;transform:translateX(0)}36%{opacity:.52;transform:translateX(2.6%)}65%{opacity:.22;transform:translateX(-1.25%)}}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(580%)}}
+@keyframes weather-in{from{opacity:0}to{opacity:1}}
+@media(min-aspect-ratio:11/10){body[data-short=yes] #art[data-double=yes]:after{width:45%;background-size:contain;background-position:left center}}
+@media(max-aspect-ratio:3/4){#effects{bottom:33%;mask-image:linear-gradient(transparent,#000 15%,#000 78%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 78%,transparent)}}
+@media(prefers-reduced-motion:reduce){#effects,#art[data-double=yes]:after{display:none!important}}

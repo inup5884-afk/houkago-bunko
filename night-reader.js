@@ -58,7 +58,7 @@ function clueButton(){
 }
 function clueNotes(){
  const items=cluesHere();
- const lines=items.map((id,j)=>'<div class="evidence"><small>'+pad(j+1)+'　'+nodes[id].pages.at(-1).place+'</small><p>'+nodes[id].clue+'</p></div>').join('');
+ const lines=items.map((id,j)=>'<div class="evidence"><small>'+pad(j+1)+'　'+nodes[id].pages.at(-1).place+'</small><p>'+nodes[id].clue+'</p>'+clueAudio(id)+'</div>').join('');
  pop('手がかり帳　'+items.length+'件','<h3>'+book.night.title+'</h3>'+(lines||'<p>気になる場所を調べると、ここに手がかりが残ります。</p>')+
    '<p class="explain">今の道で確かめたことだけを記録しています。分岐に戻ると、その後の手がかりも巻き戻ります。</p>'+btn('close','調査に戻る','slim'),'extras casefile')
 }
