@@ -1,0 +1,23 @@
+const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
+const source=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>!['reader.js','sound.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const {library,nodes,ends}=vm.runInNewContext(source+'\n;({library,nodes,ends})');
+const used=new Set(),got=new Set();
+for(const b of library){
+  const seen=new Set(), keys={keyA:[15,18],keyB:[23,24],keyC:[32,33]};
+  function visit(id,path=[]){
+    const n=nodes[id]; assert(n,'missing '+id);assert(!path.includes(id),'cycle '+id);used.add(id);
+    assert(n.pages.length>0);for(const p of n.pages) assert(p.line&&fs.existsSync('assets/'+p.pic+'.webp'),p.pic);
+    const next=n.next;
+    if(typeof next==='number'){assert(ends[next]&&b.list.includes(next),'unknown ending '+next);got.add(next);return [next]}
+    if(typeof next==='string')return visit(next,[...path,id]);
+    const options=next.a.filter(a=>!a.gate||a.gate==='more'&&[...seen].some(x=>ends[x].ok)||keys[a.gate]?.every(x=>seen.has(x)));
+    assert(options.length,'empty choice '+id);
+    return options.flatMap(a=>visit(a.to,[...path,id]))
+  }
+  const first=new Set(visit(b.start));assert([...first].some(x=>ends[x].ok));assert([...first].some(x=>!ends[x].ok));
+  for(let i=0;i<5;i++)for(const x of visit(b.start))seen.add(x);
+  assert.equal(seen.size,b.list.length,b.title);assert(fs.existsSync('assets/'+b.cover+'.webp'));
+  console.log(b.title,first.size,'->',seen.size)
+}
+assert.equal(got.size,Object.keys(ends).length);assert.equal(used.size,Object.keys(nodes).length);
+console.log('OK',library.length,'books',used.size,'scenes',got.size,'endings');
