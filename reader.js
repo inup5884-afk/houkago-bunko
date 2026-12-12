@@ -9,7 +9,6 @@ function record(b){return db.books[b.id]??={seen:[],routes:{},visited:[],finishe
 function unlocked(b){return record(b).finished.some(i=>ends[i]?.ok)}
 function opened(i){return library.slice(0,i).every(b=>unlocked(b))}
 function needed(){return library.findIndex(b=>!unlocked(b))}
-function gate(g,b=book){const e=record(b).finished;return !g||g==='more'&&unlocked(b)||({keyA:[15,18],keyB:[23,24],keyC:[32,33]})[g]?.every(x=>e.includes(x))}
 let book,log,state,mode='shelf',pos=0,auto=false,tm,typing,complete,notifyTimer,previous='',latest=false;
 function toast(m){$('#toast').textContent=m;clearTimeout(notifyTimer);notifyTimer=setTimeout(()=>$('#toast').textContent='',3000)}
 const iconpaths={lock:'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17',book:'M12 6C8 3 4 4 2 4V19Q7 18 12 21Q17 18 22 19V4Q16 3 12 6V21',close:'M6 6L18 18M6 18L18 6',back:'M15 5L8 12L15 19',next:'M9 5L16 12L9 19',play:'M7 4L20 12L7 20Z',stop:'M8 4V20M16 4V20',menu:'M3 6H21M3 12H21M3 18H21',list:'M9 5H21M9 12H21M9 19H21M3 5H4M3 12H4M3 19H4',on:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 5Q25 12 19 19',off:'M3 9H7L12 5V19L7 15H3ZM16 9L22 15M16 15L22 9',gear:'M4 7H20M4 17H20M8 4V10M16 14V20',map:'M5 20V5H19M5 12H15M5 19H12M16 2L19 5L16 8',skip:'M3 5L12 12L3 19ZM12 5L21 12L12 19Z',mail:'M2 5H22V19H2ZM2 6L12 13L22 6',heart:'M12 20L4 12C-2 5 7 1 12 7C17 1 26 5 20 12Z',mark:'M6 3H18V21L12 16L6 21Z',full:'M3 8V3H8M16 3H21V8M21 16V21H16M8 21H3V16'};
@@ -45,7 +44,7 @@ function here(){return currentNode().pages[state.p]||currentNode().pages.at(-1)}
 function remember(){log.save=state;persist()}
 function jump(path,p=0){close();stop();state={path:[...path],p};render()}
 function retry(){const path=[...state.path];while(path.length&&typeof nodes[path.at(-1)].next!=='object')path.pop();if(!path.length)return jump([book.start]);jump(path,nodes[path.at(-1)].pages.length)}
-function available(n){return n.next.a.filter(a=>gate(a.gate))}
+function available(n,path=state?.path||[]){return shownOptions(n,log.finished,path)}
 function finishText(){if(complete)complete()}
 function runAuto(){clearTimeout(tm);if(auto&&mode==='read'&&!panel.open&&!complete)tm=setTimeout(advance,Math.min(7800,1300+here().line.length*85))}
 function render(){
@@ -59,7 +58,7 @@ function render(){
  const nav='<div class="readnav">'+back+btn('history',icon('list')+'履歴')+btn('branch',icon('map')+'分岐')+(!question?btn('auto',icon(auto?'stop':'play')+(auto?'停止':'自動'),'','id="au"')+(wasRead?btn('skip',icon('skip')+'既読'):''):'')+'</div>';
  if(question){
  const arr=available(n);
- app.innerHTML=head+'<section class="questions"><h2>'+n.next.q+'</h2>'+arr.map((a,i)=>btn('pick:'+i,'<i>'+String.fromCharCode(65+i)+'</i><span>'+a.label+'</span><em>'+(log.visited.includes(n.id+'-'+a.to)?'読了':a.gate?'新着':'')+'</em>',a.gate?'new':'')).join('')+'</section>'+nav;
+ app.innerHTML=head+'<section class="questions"><h2>'+n.next.q+'</h2>'+(reason(n,state.path)?'<p class="cause">'+reason(n,state.path)+'</p>':'')+arr.map((a,i)=>btn('pick:'+i,'<i>'+String.fromCharCode(65+i)+'</i><span>'+a.label+'</span><em>'+(log.visited.includes(n.id+'-'+a.to)?'読了':a.gate?(a.gate.have?'条件':'新着'):'')+'</em>',a.gate?'new':'')).join('')+'</section>'+nav;
  return
  }
  app.innerHTML=head+'<div class="surface" data-do="go"><section class="text"><div class="speaker">'+(p.who||book.hero)+'<i></i><small>'+pad(state.p+1)+' / '+pad(n.pages.length)+'</small></div><div id="line" aria-live="polite"></div><button aria-label="次へ" data-do="go" id="turn">◆</button></section></div>'+nav;
@@ -84,7 +83,7 @@ function historyPage(){
  let body='';for(const id of state.path){let n=nodes[id];body+='<h4>'+n.title+'</h4>'+n.pages.slice(0,id===currentNode().id?state.p+1:undefined).map(p=>'<p><b>'+p.who+'</b> '+p.line+'</p>').join('')}
  pop('読み返す',body,'hist');$('.scroll').scrollTop=$('.scroll').scrollHeight
 }
-function branch(){pop('読んだ分岐から始める',Object.keys(log.routes).map(id=>{let n=nodes[id],a=available(n);return btn('to:'+id,'<small>'+n.title+'</small><b>'+n.next.q+'</b><small>'+a.filter(x=>log.visited.includes(id+'-'+x.to)).length+' / '+a.length+'</small>','indexrow')}).join('')||'<p>最初の選択肢まで進むと、ここに分岐が残ります。</p>')}
+function branch(){pop('読んだ分岐から始める',Object.keys(log.routes).map(id=>{let n=nodes[id],a=available(n,log.routes[id]);return btn('to:'+id,'<small>'+n.title+'</small><b>'+n.next.q+'</b><small>'+a.filter(x=>log.visited.includes(id+'-'+x.to)).length+' / '+a.length+'</small>','indexrow')}).join('')||'<p>最初の選択肢まで進むと、ここに分岐が残ります。</p>')}
 function album(){
  pop('結末の記録　'+log.finished.length+' / '+book.list.length,book.list.map((x,i)=>{let e=ends[x],seen=log.finished.includes(x);return btn('endinfo:'+x,'<small>'+pad(i+1)+'</small><b>'+(seen?e.title:'・・・・・・')+'</b><small>'+(seen?(e.ok?'完':'未完'):'ヒント')+'</small>','indexrow '+(seen?'':'dim'))}).join(''))
 }
