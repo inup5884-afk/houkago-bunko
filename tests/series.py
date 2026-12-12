@@ -72,6 +72,7 @@ with sync_playwright() as pw:
     shot('final')
     p.reload()
     assert p.evaluate('library.every(b=>unlocked(b)&&record(b).finished.length===2)')
+    assert p.locator('.display [data-do="choose:27"]').count()==1
     assert not errors,errors
     print('PASS',count,'books, incomplete and clear, unlock, persistence, no page errors')
     browser.close()

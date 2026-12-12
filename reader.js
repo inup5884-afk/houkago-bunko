@@ -3,7 +3,7 @@ const asset=k=>'assets/'+k+'.webp';
 const pad=n=>String(n).padStart(2,'0'), secret='houkago.bunko.v1';
 const opts={sound:true,vol:28,size:1,instant:false}, db={opts,books:{}};
 let stable=true;
-try{const raw=JSON.parse(localStorage.getItem(secret));if(raw){Object.assign(opts,raw.opts);db.books=raw.books||{}}}catch{}
+try{const raw=JSON.parse(localStorage.getItem(secret));if(raw){Object.assign(opts,raw.opts);db.books=raw.books||{};db.last=raw.last}}catch{}
 function persist(){try{localStorage.setItem(secret,JSON.stringify(db))}catch{if(stable)toast('この環境では、閉じると記録が消えます');stable=false}}
 function record(b){return db.books[b.id]??={seen:[],routes:{},visited:[],finished:[],read:[]}}
 function unlocked(b){return record(b).finished.some(i=>ends[i]?.ok)}
@@ -31,7 +31,7 @@ function shelf(){
  app.innerHTML='<div class="tools">'+soundButton()+round('options','gear','設定')+'</div><header class="mast"><div class="flourish">✦　'+icon('book')+'　✦</div><h1>放課後文庫</h1><p>読みたい本を選んでください</p></header><section class="display">'+row+'</section><nav class="snav">'+(library.length>step()?round('prev','back','前の棚'):'')+btn('index',icon('list')+' 目録　<small>全 '+library.length+' 巻</small>','slim')+btn('help',icon('book')+' 遊び方','slim')+(library.length>step()?round('next','next','次の棚'):'')+'</nav>'
 }
 let oldStep=step();window.addEventListener("resize",()=>{if(oldStep!==step()){oldStep=step();pos=Math.floor(pos/oldStep)*oldStep;if(mode==="shelf"&&!panel.open)shelf()}});
-function list(){pop('蔵書目録',library.map((b,i)=>btn('choose:'+i,'<small>'+pad(i+1)+'</small><b>'+b.title+'</b><small>'+(opened(i)?(record(b).finished.length+' / '+b.list.length):icon('lock'))+'</small>','indexrow')).join(''))}
+function list(){pop('蔵書目録　'+library.filter(unlocked).length+' / '+library.length+' 巻クリア',library.map((b,i)=>btn('choose:'+i,'<small>'+pad(i+1)+'</small><b>'+b.title+'</b><small>'+(opened(i)?((unlocked(b)?'完　':'')+record(b).finished.length+' / '+b.list.length):icon('lock'))+'</small>','indexrow')).join(''))}
 function choose(i){
  if(!opened(i)){let b=library[i],m=needed();return pop('第 '+pad(i+1)+' 巻　鍵のかかった本','<div class="bookInfo">'+cover(b,i)+'<div><h3>'+b.title+'</h3><p>'+b.intro+'</p><small>第'+i+'巻で「完」に到達すると開きます。</small></div></div><div class="actions">'+btn('choose:'+m,'第'+(m+1)+'巻を読む','primary')+btn('close','閉じる')+'</div>','details')}
  book=library[i];log=record(book);state=log.save;pos=Math.floor(i/step())*step();
@@ -41,7 +41,7 @@ function choose(i){
 }
 function currentNode(){return nodes[state.path.at(-1)]}
 function here(){return currentNode().pages[state.p]||currentNode().pages.at(-1)}
-function remember(){log.save=state;persist()}
+function remember(){log.save=state;db.last=book.id;persist()}
 function jump(path,p=0){close();stop();state={path:[...path],p};render()}
 function retry(){const path=[...state.path];while(path.length&&typeof nodes[path.at(-1)].next!=='object')path.pop();if(!path.length)return jump([book.start]);jump(path,nodes[path.at(-1)].pages.length)}
 function available(n,path=state?.path||[]){return shownOptions(n,log.finished,path)}
@@ -58,10 +58,10 @@ function render(){
  const nav='<div class="readnav">'+back+btn('history',icon('list')+'履歴')+btn('branch',icon('map')+'分岐')+(!question?btn('auto',icon(auto?'stop':'play')+(auto?'停止':'自動'),'','id="au"')+(wasRead?btn('skip',icon('skip')+'既読'):''):'')+'</div>';
  if(question){
  const arr=available(n);
- app.innerHTML=head+'<section class="questions"><h2>'+n.next.q+'</h2>'+(reason(n,state.path)?'<p class="cause">'+reason(n,state.path)+'</p>':'')+arr.map((a,i)=>btn('pick:'+i,'<i>'+String.fromCharCode(65+i)+'</i><span>'+a.label+'</span><em>'+(log.visited.includes(n.id+'-'+a.to)?'読了':a.gate?(a.gate.have?'条件':'新着'):'')+'</em>',a.gate?'new':'')).join('')+'</section>'+nav;
+ app.innerHTML=head+'<section class="questions"><h2>'+n.next.q+'</h2>'+(reason(n,state.path)?'<p class="cause">'+reason(n,state.path)+'</p>':'')+arr.map((a,i)=>btn('pick:'+i,'<i>'+String.fromCharCode(65+i)+'</i><span>'+a.label+'</span><em>'+(log.visited.includes(n.id+'-'+a.to)?'選択済':a.gate?(a.gate.have?'条件':'新着'):'')+'</em>',a.gate?'new':'')).join('')+'</section>'+nav;
  return
  }
- app.innerHTML=head+'<div class="surface" data-do="go"><section class="text"><div class="speaker">'+(p.who||book.hero)+'<i></i><small>'+pad(state.p+1)+' / '+pad(n.pages.length)+'</small></div><div id="line" aria-live="polite"></div><button aria-label="次へ" data-do="go" id="turn">◆</button></section></div>'+nav;
+ app.innerHTML=head+'<div class="surface" data-do="go"><section class="text"><div class="speaker">'+(p.who||({ritsu:'律',sota:'颯太',kanon:'花音',aside:'花音',own:'花音',truthB:'花音'})[n.id]||(n.id==='ownvoice'&&state.p>=2&&state.p<=7?'しずく':book.hero))+'<i></i><small>'+pad(state.p+1)+' / '+pad(n.pages.length)+'</small></div><div id="line" aria-live="polite"></div><button aria-label="次へ" data-do="go" id="turn">◆</button></section></div>'+nav;
  let el=$('#line'),idx=0;
  if(p.sfx)cue(p.sfx);
  complete=()=>{clearInterval(typing);el.textContent=p.line;complete=null;$('#turn')?.classList.add('ready');runAuto()};
@@ -100,7 +100,7 @@ function ending(x){
 }
 function options(){pop('設定','<section class="actions">'+btn('toggle','音楽と効果音　'+(opts.sound?'オン':'オフ'))+'<label>音量　<input id="vol" type="range" min="0" max="70" value="'+opts.vol+'"></label>'+btn('speed','文字の表示　'+(opts.instant?'一括':'一文字ずつ'))+btn('size','文字の大きさ　'+(opts.size===1?'標準':'大きめ'))+(document.fullscreenEnabled?btn('full',document.fullscreenElement?'全画面をやめる':'全画面で読む'):'')+btn('help','遊び方')+'</section>')}
 function help(){
- pop('遊び方','<h4>表紙を選んで、物語を開こう。</h4><p>画面を押すと次のページへ。文字が出ている間に押すと全文を表示します。選択肢が出たら、好きな行動を選んでください。</p><p>「未完 / BAD END」でも結末は記録されます。直前の選択からやり直せます。「完 / CLEAR」で、次の巻と、この巻の新しい選択肢が開きます。すべての結末を集める必要はありません。</p><p>各巻の「分岐」から、読んだ選択肢へ戻れます。「既読」は読んだ場面を早送りします。記録は本ごとにこのブラウザに自動保存されます。</p><small>キーボード　Enter で次へ、← で前へ、数字で選択、Esc でメニュー。音は操作後に流れます。</small>')}
+ pop('遊び方','<h4>表紙を選んで、物語を開こう。</h4><p>本棚は左右の矢印やスワイプで移動できます。本文を押すと次のページへ。文字が出ている間に押すと全文を表示します。選択肢が出たら、好きな行動を選んでください。</p><p>選択肢は2〜4つ。誰に会ったか、何を手に入れたか、どの結末を見たかで変わります。「未完 / BAD END」でも結末は記録されます。直前の選択からやり直せます。「完 / CLEAR」で、次の巻と、この巻の新しい選択肢が開きます。すべての結末を集める必要はありません。</p><p>各巻の「分岐」から、読んだ選択肢へ戻れます。「既読」は読んだ場面を早送りします。記録は本ごとにこのブラウザに自動保存されます。</p><small>キーボード　Enter で次へ、← で前へ、数字で選択、Esc でメニュー。音は操作後に流れます。</small>')}
 function act(raw){
  let [a,v]=raw.split(':');let i=Number(v);
  if(a==='sound'||a==='toggle'){opts.sound=!opts.sound;volume();persist();document.querySelectorAll('[data-do="sound"]').forEach(x=>x.outerHTML=soundButton());if(a==='toggle')options();return}
@@ -124,4 +124,9 @@ document.addEventListener('keydown',e=>{
  if(mode==='read'&&(e.key==='ArrowRight'||(['Enter',' '].includes(e.key)&&e.target.tagName!=='BUTTON'))){e.preventDefault();awaken();advance()}
 });
 $('#dust').innerHTML=Array.from({length:22},(_,i)=>'<i style="left:'+((i*71)%97)+'%;animation-delay:-'+(i*1.34)+'s;animation-duration:'+(9+i%8)+'s"></i>').join('');
+let swipe;
+app.addEventListener('touchstart',e=>{swipe=mode==='shelf'&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+app.addEventListener('touchend',e=>{if(!swipe||panel.open||mode!=='shelf')return;const touch=e.changedTouches[0],x=touch.clientX-swipe[0],y=touch.clientY-swipe[1];swipe=null;if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.65){if(e.cancelable)e.preventDefault();act(x<0?'next':'prev')}},{passive:false});
+const lastRead=library.findIndex(b=>b.id===db.last);
+if(lastRead>0&&opened(lastRead))pos=Math.floor(lastRead/step())*step();
 shelf();
