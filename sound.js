@@ -25,6 +25,7 @@ function fade(g,value,duration=.035){
 }
 function stopSample(s){
  if(!s)return;
+ s.clearIndicator?.();
  fade(s.gain,0,.008);s.src.stop(ctx.currentTime+.052)
 }
 function stopFoley(){
@@ -136,7 +137,7 @@ function cue(k){
  const tap=k==='touch',gain=ctx.createGain(),src=ctx.createBufferSource();
  gain.gain.value=info.spooky&&opts.fear==='soft'?.38:1;
  src.buffer=samples.get(k);src.connect(gain);gain.connect(fxBus);
- const item={gain,src};
+ const item={gain,src,until:ctx.currentTime+src.buffer.duration};
  if(tap){stopSample(activeTap);activeTap=item}
  else{
    stopSample(activeSample);activeSample=item;
@@ -146,11 +147,11 @@ function cue(k){
    g.setTargetAtTime(1,a+src.buffer.duration*.87,.23)
  }
  src.onended=()=>{
-   if(activeSample===item)activeSample=null;
+   if(activeSample===item){activeSample=null;item.clearIndicator?.()}
    if(activeTap===item)activeTap=null;
    gain.disconnect();src.disconnect()
  };
- src.start();return true
+ src.start();if(!tap)markPlayback(k,item);return true
 }
 document.addEventListener('visibilitychange',volume);
 window.addEventListener('pagehide',stopFoley);

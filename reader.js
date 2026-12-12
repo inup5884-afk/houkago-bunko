@@ -22,8 +22,28 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+iconpaths[
 const btn=(act,text,cl='',extra='')=>'<button class="'+cl+'" data-do="'+act+'" '+extra+'>'+text+'</button>';
 const round=(act,k,t)=>btn(act,icon(k),'round','title="'+t+'" aria-label="'+t+'"');
 const soundButton=()=>round('sound',opts.sound?'on':'off',opts.sound?'音を消す':'音を出す');
-function bg(k){document.body.dataset.short=/^(v|art)[0-9]+$/.test(k)?"yes":"no";if(k===previous)return;previous=k;art.style.setProperty('--back','url('+asset(k)+')');let el=new Image();el.alt='';el.src=asset(k);el.dataset.pic=k;art.append(el);while(art.children.length>2)art.firstChild.remove();el.onload=()=>{if(art.lastChild===el)el.classList.add('show')}}
-function clearTimers(){clearTimeout(tm);clearInterval(typing);complete=null}
+// Keep the last illustration visible if the reader turns pages faster than
+// the network. Only the latest request can replace it once it is decoded.
+let incomingArt;
+function bg(k){
+ document.body.dataset.short=/^(v|art)[0-9]+$/.test(k)?'yes':'no';
+ if(k===previous)return;
+ previous=k;
+ const el=incomingArt=new Image();
+ el.alt='';el.dataset.pic=k;
+ el.onload=async()=>{
+   try{await el.decode()}catch{}
+   if(incomingArt!==el)return;
+   art.style.setProperty('--back','url('+asset(k)+')');
+   while(art.children.length>1)art.firstChild.remove();
+   art.append(el);
+   el.getBoundingClientRect();
+   el.classList.add('show')
+ };
+ el.onerror=()=>{if(incomingArt===el)previous=''};
+ el.src=asset(k)
+}
+function clearTimers(){clearTimeout(tm);clearTimeout(typing);complete=null}
 function setMode(m){$('#toast').textContent='';mode=m;document.body.dataset.mode=m;document.body.dataset.visuals=opts.visual;if(m!=='read')sceneVisuals.clear();app.className=m;clearTimers();document.documentElement.style.setProperty('--size',opts.size)}
 function stop(){clearTimeout(tm);auto=false;if($('#au'))$('#au').innerHTML=icon('play')+'自動'}
 function close(){if(panel.open)panel.close();panel.innerHTML=''}
@@ -63,7 +83,60 @@ function jump(path,p=0){close();stop();stopFoley();state={path:[...path],p};rend
 function retry(){const path=[...state.path];while(path.length&&typeof nodes[path.at(-1)].next!=='object')path.pop();if(!path.length)return jump([book.start]);jump(path,nodes[path.at(-1)].pages.length)}
 function available(n,path=state?.path||[]){return shownOptions(n,log.finished,path)}
 function finishText(){if(complete)complete()}
-function runAuto(){clearTimeout(tm);if(auto&&mode==='read'&&!panel.open&&!complete)tm=setTimeout(advance,Math.min(7800,1300+here().line.length*85))}
+function runAuto(){
+ clearTimeout(tm);
+ if(!auto||mode!=='read'||panel.open||complete||document.hidden)return;
+ const rest=activeSample?(activeSample.until-ctx.currentTime)*1000+400:0;
+ const readTime=Math.min(7800,1300+Array.from(here().line).length*85);
+ tm=setTimeout(advance,Math.max(rest,readTime))
+}
+function suspendAuto(){if(auto)stop()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendAuto()});
+document.addEventListener('freeze',suspendAuto);
+window.addEventListener('pagehide',suspendAuto);
+function speakerName(n,p,index){
+ return p.who||({ritsu:'律',sota:'颯太',kanon:'花音',aside:'花音',own:'花音',truthB:'花音'})[n.id]||
+   (n.id==='ownvoice'&&index>=2&&index<=7?'しずく':book.hero)
+}
+// Lay out the entire line before revealing it. Longer sentences then keep
+// their line breaks and speaker positions at every step of the reveal.
+function writeLine(p){
+ const el=$('#line'),rows=p.line.split('\n');
+ el.setAttribute('aria-busy','true');
+ const lines=rows.map((text,index)=>{
+   const row=document.createElement('span');
+   row.className='story-row';
+   el.append(row);
+   if(index+1<rows.length)el.append('\n');
+   return {row,text}
+ });
+ complete=()=>{
+   clearTimeout(typing);
+   for(const {row,text} of lines)row.textContent=text;
+   el.setAttribute('aria-busy','false');complete=null;
+   $('#turn')?.classList.add('ready');runAuto()
+ };
+ if(opts.instant||matchMedia('(prefers-reduced-motion: reduce)').matches){finishText();return}
+ for(const line of lines){
+   line.shown=document.createTextNode('');
+   line.rest=document.createElement('span');
+   line.rest.className='unprinted';line.rest.textContent=line.text;
+   line.row.append(line.shown,line.rest)
+ }
+ let i=0;
+ function type(){
+   const {shown,rest}=lines[i];
+   const c=String.fromCodePoint(rest.textContent.codePointAt(0));
+   shown.appendData(c);rest.textContent=rest.textContent.slice(c.length);
+   let wait=c==='…'&&!rest.textContent.startsWith('…')?148:c==='。'?89:/[、！？]/.test(c)?60:18;
+   if(!rest.textContent){
+     if(++i===lines.length){finishText();return}
+     wait=Math.max(wait,89)
+   }
+   typing=setTimeout(type,wait)
+ }
+ type()
+}
 function render(){
  close();let n=currentNode(),p=here(),question=state.p===n.pages.length;
  setMode(question?'question':'read');document.body.classList.toggle('nocturne',atNight());bg(p.pic);score(p.mood);document.title=book.title+'｜放課後文庫';
@@ -78,13 +151,10 @@ function render(){
  app.innerHTML=head+(link?'<div class="viewchoice">'+link:'')+'<section class="questions">'+clueButton()+'<h2>'+n.next.q+'</h2>'+(reason(n,state.path)?'<p class="cause">'+reason(n,state.path)+'</p>':'')+compareClips(n)+arr.map((a,i)=>choiceRow(a,i,n.id)).join('')+'</section>'+(link?'</div>':'')+nav;
  return
  }
- app.innerHTML=head+'<div class="surface" data-do="go"><section class="text"><div class="speaker">'+(p.who||({ritsu:'律',sota:'颯太',kanon:'花音',aside:'花音',own:'花音',truthB:'花音'})[n.id]||(n.id==='ownvoice'&&state.p>=2&&state.p<=7?'しずく':book.hero))+'<i style="--progress:'+((state.p+1)/n.pages.length*100)+'%"></i><small>'+pad(state.p+1)+' / '+pad(n.pages.length)+'</small></div><div id="line" aria-live="polite"></div><button aria-label="次へ" data-do="go" id="turn">'+(state.p===n.pages.length-1&&n.next.a?'選択へ':'次へ')+icon('next')+'</button></section></div>'+nav;
- let el=$('#line'),idx=0;
+ app.innerHTML=head+'<div class="surface" data-do="go"><section class="text"><div class="speaker"><span class="voice">'+speakerName(n,p,state.p)+'</span><i style="--progress:'+((state.p+1)/n.pages.length*100)+'%"></i>'+pageReplay(p.sfx)+'<small>'+pad(state.p+1)+' / '+pad(n.pages.length)+'</small></div><div id="line" aria-live="polite"></div><button aria-label="次へ" data-do="go" id="turn">'+(state.p===n.pages.length-1&&n.next.a?'選択へ':'次へ')+icon('next')+'</button></section></div>'+nav;
  sceneVisuals.draw();
  if(p.sfx)cue(p.sfx);
- complete=()=>{clearInterval(typing);el.textContent=p.line;complete=null;$('#turn')?.classList.add('ready');runAuto()};
- if(opts.instant||matchMedia('(prefers-reduced-motion: reduce)').matches)finishText();
- else{el.textContent=p.line.slice(0,1);typing=setInterval(()=>{idx+=2;if(idx>=p.line.length)finishText();else el.textContent=p.line.slice(0,idx)},33)}
+ writeLine(p)
 }
 function advance(){
  if(panel.open||mode!=='read')return;
@@ -98,7 +168,12 @@ function pick(i){let n=currentNode(),a=available(n)[i];if(!a)return;const key=n.
 function back(){stop();stopFoley();if(state.p>0){state.p--;render()}else if(state.path.length>1){state.path.pop();let n=currentNode();state.p=n.pages.length-(typeof n.next==='object'?0:1);render()}}
 
 function historyPage(){
- let body='';for(const id of state.path){let n=nodes[id];body+='<h4>'+n.title+'</h4>'+n.pages.slice(0,id===currentNode().id?state.p+1:undefined).map(p=>'<p><b>'+p.who+'</b> '+p.line+'</p>'+replayButton(p.sfx)).join('')}
+ let body='';
+ for(const id of state.path){
+   const n=nodes[id],end=id===currentNode().id?state.p+1:n.pages.length;
+   body+='<h4>'+n.title+'</h4>'+n.pages.slice(0,end).map((p,i)=>
+     '<section class="entry"><b>'+speakerName(n,p,i)+'</b><p>'+p.line+'</p>'+replayButton(p.sfx)+'</section>').join('')
+ }
  pop('読み返す',body,'hist');$('.scroll').scrollTop=$('.scroll').scrollHeight
 }
 
@@ -159,13 +234,28 @@ function ending(x){
  const ni=library.indexOf(book)+1,nb=library[ni],canNext=nb&&e.ok&&opened(ni);let type=e.ok?e.kind==='true'?'TRUE END':'CLEAR':'BAD END';
  app.innerHTML='<section class="final '+(e.ok?'happy':'bad')+'"><div class="ename">'+book.title+'　／　結末 '+pad(book.list.indexOf(x)+1)+'</div><div class="sign">'+(e.ok?'完':'未完')+'</div><strong>─　'+type+'　─</strong><h2>'+e.title+'</h2><p>'+e.quote+'</p><div class="feedback">'+(first?'２周目の最初の分岐で「もうひとつの視点」を読めます。'+book.extra:e.ok?'この本で見つけた結末　'+log.finished.length+' / '+book.list.length:'途中で物語が終わりました。'+(!unlocked(book)?'「完」にたどり着くと２周目が開きます。':''))+'</div>'+btn('results',icon('stats')+' '+progressLine(book)+icon('next'),'finalrate')+bonusNotice(ni-1,old)+'<nav class="actions">'+(revealed?btn('choose:28',icon('book')+' 隠し第29巻を読む　解放！','primary'):canNext?btn('choose:'+ni,icon('book')+' 第'+(ni+1)+'巻を読む'+(first?'　解放！':''),'primary'):'')+(e.ok?btn('start',first?'２周目を始める':'もう一度読む',canNext?'':'primary'):'')+nightLink(book)+btn('retry','直前の選択からやり直す',e.ok?'':'primary')+'<div class="sub">'+btn('branch','分岐')+btn('album','結末の記録')+btn('home','本棚へ')+'</div><details><summary>私の選択を振り返る</summary>'+choicesNote(state.path)+trace.map((s,i)=>'<p>'+pad(i+1)+'　'+s+'</p>').join('')+'</details></nav></section>'
 }
-function options(){pop('設定','<section class="actions">'+btn('toggle','音楽と効果音　'+(opts.sound?'オン':'オフ'))+audioOptions()+btn('speed','文字の表示　'+(opts.instant?'一括':'一文字ずつ'))+btn('size','文字の大きさ　'+(opts.size===1?'標準':'大きめ'))+(document.fullscreenEnabled?btn('full',document.fullscreenElement?'全画面をやめる':'全画面で読む'):'')+btn('help','遊び方')+versionButton('settings')+'</section>')}
+function options(){
+ const full=document.fullscreenEnabled?btn('full',icon('full')+' <span>'+screenLabel()+'</span>'):'';
+ pop('設定','<section class="actions">'+audioOptions()+readingOptions()+
+    '<div class="pref-links">'+full+btn('help',icon('book')+' 遊び方')+'</div>'+
+    versionButton('settings')+'</section>','preferences')
+}
+function screenLabel(){return document.fullscreenElement?'全画面をやめる':'全画面で読む'}
+document.addEventListener('fullscreenchange',()=>{
+ const label=panel.querySelector('[data-do="full"] span');
+ if(label)label.textContent=screenLabel()
+});
 function help(){
- pop('遊び方','<h4>表紙を選んで、物語を開こう。</h4><p>途中で閉じても、本棚の「つづきから」で最後のページへ戻れます。右上のしおりを押すと、読み返したい場所を別に１か所残せます。</p><p>本棚の「結果を見る」で、各巻の「完」の達成率や未完の数を確認できます。同じ結末は何度読んでも１種類として数えます。</p><p>本棚は左右の矢印やスワイプで移動できます。本文を押すと次のページへ。文字が出ている間に押すと全文を表示します。選択肢が出たら、好きな行動を選んでください。</p><p>選択肢は2〜4つ。誰に会ったか、何を手に入れたか、どの結末を見たかで変わります。「未完 / BAD END」でも結末は記録されます。直前の選択からやり直せます。「完 / CLEAR」で、次の巻と、この巻の新しい選択肢が開きます。すべての結末を集める必要はありません。</p><p>一度「完」にたどり着いたら、最初の分岐で「もうひとつの視点」を開いてみてください。名前が二つ出たら、切り替えて読み比べられます。第3巻は証言を突き合わせた先にも別の視点が隠れています。</p><p>「履歴」からその場面の音を聞き直せます。設定では音楽と効果音を別々に調節できます。怖い演出が苦手なときは「怖い音」をオフにしてください。音を消しても、文章だけで謎を解けます。</p><p>第2巻からは本編の「完」で、その巻だけの「夜の章」も開きます。怪談や推理が好きなときにどうぞ。記録としおりは本編とは別々です。</p><p>各巻の「完」が25％増えるごとに、人物メモ、秘密の日記、挿絵、後日談が順番に開きます。第1〜28巻で本編の「完」をすべて集めると、最後の棚にもう一冊、特別な物語が現れます。</p><p>各巻の「分岐」から、読んだ選択肢へ戻れます。「既読」は次の未読ページか選択肢まで進みます。記録は本ごとにこのブラウザに自動保存されます。</p><small>キーボード　Enter で次へ、← で前へ、数字か A〜D で選択、Esc でメニュー。音は操作後に流れます。</small>')}
+ pop('遊び方','<h4>表紙を選んで、物語を開こう。</h4><p>途中で閉じても、本棚の「つづきから」で最後のページへ戻れます。右上のしおりを押すと、読み返したい場所を別に１か所残せます。</p><p>本棚の「結果を見る」で、各巻の「完」の達成率や未完の数を確認できます。同じ結末は何度読んでも１種類として数えます。</p><p>本棚は左右の矢印やスワイプで移動できます。本文を押すと次のページへ。文字が出ている間に押すと全文を表示します。選択肢が出たら、好きな行動を選んでください。</p><p>選択肢は2〜4つ。誰に会ったか、何を手に入れたか、どの結末を見たかで変わります。「未完 / BAD END」でも結末は記録されます。直前の選択からやり直せます。「完 / CLEAR」で、次の巻と、この巻の新しい選択肢が開きます。すべての結末を集める必要はありません。</p><p>一度「完」にたどり着いたら、最初の分岐で「もうひとつの視点」を開いてみてください。名前が二つ出たら、切り替えて読み比べられます。第3巻は証言を突き合わせた先にも別の視点が隠れています。</p><p>名前の横の波形を押すと、そのページの音をもう一度聞けます。前のページの音は「履歴」からどうぞ。夜の章では、二つの波形を見比べて、音の数や間隔も確かめてみてください。設定では音楽と効果音を別々に調節できます。怖い演出が苦手なときは「怖い音」をオフにしてください。音を消しても、文章だけで謎を解けます。</p><p>第2巻からは本編の「完」で、その巻だけの「夜の章」も開きます。怪談や推理が好きなときにどうぞ。記録としおりは本編とは別々です。</p><p>各巻の「完」が25％増えるごとに、人物メモ、秘密の日記、挿絵、後日談が順番に開きます。第1〜28巻で本編の「完」をすべて集めると、最後の棚にもう一冊、特別な物語が現れます。</p><p>各巻の「分岐」から、読んだ選択肢へ戻れます。「既読」は次の未読ページか選択肢まで進みます。記録は本ごとにこのブラウザに自動保存されます。</p><small>キーボード　Enter で次へ、← で前へ、数字か A〜D で選択、Esc でメニュー。音は操作後に流れます。</small>')}
 function act(raw){
  let [a,v,detail,origin]=raw.split(':');let i=Number(v);
- if(a==='sound'||a==='toggle'){opts.sound=!opts.sound;if(opts.sound)awaken();volume();persist();document.querySelectorAll('[data-do="sound"]').forEach(x=>x.outerHTML=soundButton());if(a==='toggle')options();return}
- if(a==='speed'||a==='size'){if(a==='speed')opts.instant=!opts.instant;else opts.size=opts.size===1?1.16:1;document.documentElement.style.setProperty('--size',opts.size);persist();options();return}
+ if(a==='sound'||a==='toggle'){opts.sound=!opts.sound;if(opts.sound)awaken();volume();persist();document.querySelectorAll('[data-do="sound"]').forEach(x=>x.outerHTML=soundButton());if(a==='toggle')refreshPreferences();return}
+ if(a==='speed'||a==='size'){
+   if(a==='speed')opts.instant=v?v==='all':!opts.instant;
+   else opts.size=v?(v==='big'?1.16:1):opts.size===1?1.16:1;
+   document.documentElement.style.setProperty('--size',opts.size);
+   persist();refreshPreferences();return
+ }
  if(a==='listen'){listenTo(v);return}
  if(a==='fear'){setFear(v);return}
  if(a==='visual'){setVisual(v);return}
@@ -177,7 +267,7 @@ function act(raw){
  volume:()=>{if(detail===undefined)resultScroll=$('.scroll').scrollTop;album(i,detail!=='0')},
  auto:()=>{if(auto)stop();else{auto=true;$('#au').innerHTML=icon('stop')+'停止';runAuto()}},
  prev:()=>{pos=pos>0?pos-step():Math.floor((library.length-1)/step())*step();shelf()},next:()=>{pos=pos+step()>=library.length?0:pos+step();shelf()},
- full:async()=>{try{await(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen());options()}catch{}},
+ full:async()=>{try{await(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())}catch{}},
  menu:()=>pop(readingBook().title,'<div class="actions">'+btn('close','読書に戻る','primary')+(atNight()?btn('clues','手がかり帳'):'')+btn('saveMark',icon('mark')+' ここにしおりを挟む')+markLink()+btn('branch','分岐チャート')+btn(atNight()?'night':'album','結末の記録')+btn('options','設定・遊び方')+btn('home','本棚に戻る')+'</div><small>ここまでの進み具合は保存されます。</small>')};fn[a]?.()
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-do]');if(!b||panel.open&&!panel.contains(b))return;awaken();act(b.dataset.do)});

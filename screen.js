@@ -45,7 +45,7 @@ const sceneVisuals=(()=>{
    const n=currentNode(),page=here(),id=n.id;
    const kind=state.p+1===ghost[id]?'shadow':id==='v27_z'&&!state.p?'stage':film[page.sfx]||'';
    let weather=places[id]||'';
-   if(id==='relay'&&state.p<5||id==='v12_z'&&state.p===0)weather='';
+   if(id==='relay'&&state.p<5||id==='v12_z'&&state.p===0||id==='open'&&page.pic==='phone')weather='';
    if(!['snow','petals','rain'].includes(weather))weather='';
    if(!weather&&['snow','petals','rain'].includes(kind))weather=kind;
    if(stage.dataset.weather!==weather){
@@ -55,6 +55,8 @@ const sceneVisuals=(()=>{
    stage.querySelector('.accent')?.remove();artwork.removeAttribute('data-double');
    if(!kind||kind===weather||['petals','rain','snow'].includes(kind))return;
    const veil=document.createElement('div');veil.className='accent '+kind;
+   if(page.sfx)veil.dataset.cue=page.sfx;
+   if(kind==='rings'&&page.sfx==='busyIce')veil.append(document.createElement('span'));
    if(kind==='shadow'&&opts.visual==='full')artwork.dataset.double='yes';
    stage.append(veil)
  }
@@ -62,7 +64,7 @@ const sceneVisuals=(()=>{
  return {clear,draw}
 })();
 function visualOptions(){
- return '<div class="fear visual"><span>画面効果</span>'+[['full','標準'],['soft','控えめ'],['off','オフ']].map(([key,label])=>
+ return '<div class="fear visual" role="group" aria-label="画面効果"><span>画面効果</span>'+[['full','標準'],['soft','控えめ'],['off','オフ']].map(([key,label])=>
    btn('visual:'+key,label,'','aria-pressed="'+(opts.visual===key)+'"')).join('')+'</div>'+
    (matchMedia('(prefers-reduced-motion: reduce)').matches?'<small>端末の設定に合わせて動きを止めています。</small>':'')
 }

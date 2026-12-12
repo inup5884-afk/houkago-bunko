@@ -1,24 +1,50 @@
-const release='1.0.0';
+const release='1.1.0';
 function versionButton(source='shelf'){
  return btn('release:'+source,'Ver. '+release,'version','aria-label="バージョン '+release+' と更新内容"')
 }
 function releaseNotes(from){
  pop('放課後文庫　Ver. '+release,
-  '<article class="edition"><small>2026年12月12日　公開</small><h3>耳をすませる放課後</h3>'+
+  '<article class="edition"><small>2026年12月12日　更新</small><h3>もう一度、あの音を</h3>'+
+  '<p>名前の横に波形が出たら、押してみてください。そのページにとどまったまま、気になる音を何度でも聞けます。</p>'+
+  '<h4>二つの録音を見比べる</h4><p>夜の章にある八つの「音の謎」で、録音の波形を見られるようになりました。音の数や間の長さを、音を消したままでも比べられます。</p>'+
+  '<h4>自分のペースで読む</h4><p>句読点や「……」で、文字が少しだけ間をおいて現れます。設定の「文字表示」で一括表示も選べます。ほかのアプリへ移ると自動送りが止まります。</p>'+
+  '<details><summary>Ver. 1.0.0　耳をすませる放課後</summary>'+
   '<p>受話器の向こうの「プー、プー」。ガラスのコップに二度当たる氷。何気ない音が、別の場所でもう一度鳴ったら……。</p>'+
   '<h4>夜の章に「音の謎」が登場</h4><p>第2・3・5・12・14・16・20・27巻では、調査を進めると音を聞き比べる道が開きます。音の違いは文章でも読めます。</p>'+
   '<h4>各巻の音と音楽</h4><p>本文の「履歴」と夜の章の「手がかり帳」から音を聞き直せます。「設定」で音楽と効果音を別々に調節できます。</p>'+
-  '<h4>場面ごとの画面効果</h4><p>桜や雨、着信の光、怪談で重なる影を加えました。動きは「設定」から調節できます。</p><h4>読書記録はそのまま</h4><p>これまでに読んだ結末やしおりは、同じブラウザに残ります。追加した結末は夜の章に記録します。</p></article>'+
+  '<h4>場面ごとの画面効果</h4><p>桜や雨、着信の光、怪談で重なる影を加えました。動きは「設定」から調節できます。</p><h4>読書記録はそのまま</h4><p>これまでに読んだ結末やしおりは、同じブラウザに残ります。追加した結末は夜の章に記録します。</p></details></article>'+
   '<div class="actions">'+btn(from==='settings'?'options':'close',from==='settings'?'設定に戻る':'本棚に戻る','primary')+'</div>','editionlog')
 }
 function slider(key,name,max=100){
  return '<label class="mix" for="'+key+'">'+name+'<input id="'+key+'" type="range" min="0" max="'+max+'" value="'+opts[key]+'"><output for="'+key+'">'+opts[key]+'</output></label>'
 }
 function audioOptions(){
- return '<div class="mixpanel">'+slider('vol','全体',70)+slider('bgm','音楽')+slider('fx','効果音')+
- '<div class="fear"><span>怖い音</span>'+[['normal','標準'],['soft','控えめ'],['off','オフ']].map(([key,label])=>btn('fear:'+key,label,'','aria-pressed="'+(opts.fear===key)+'"')).join('')+'</div>'+
- '<small>オフにすると怖い曲は穏やかな曲に変わり、怖い効果音は消えます。</small>'+
- visualOptions()+'<div class="samples">'+replayButton('busy','通話終了')+replayButton('ice','氷の音')+replayButton('behind','足音')+'</div></div>'
+ return '<section class="mixpanel">'+
+   btn('toggle',icon(opts.sound?'on':'off')+'<b>音楽と効果音</b><span>'+(opts.sound?'オン':'オフ')+'</span>','mixswitch','aria-pressed="'+opts.sound+'"')+
+   slider('vol','全体',70)+slider('bgm','音楽')+slider('fx','効果音')+
+   '<div class="samples" role="group" aria-label="効果音の試聴">'+replayButton('busy','通話終了')+replayButton('ice','氷の音')+replayButton('behind','足音')+'</div>'+
+   '<div class="fear" role="group" aria-label="怖い音"><span>怖い音</span>'+[['normal','標準'],['soft','控えめ'],['off','オフ']].map(([key,label])=>btn('fear:'+key,label,'','aria-pressed="'+(opts.fear===key)+'"')).join('')+'</div>'+
+   '<small>オフにすると、怖い音は消え、曲は穏やかになります。</small>'+
+   visualOptions()+'</section>'
+}
+function readingOptions(){
+ function row(key,label,items,active){
+   return '<div class="fear type-setting" role="group" aria-label="'+label+'"><span>'+label+'</span>'+
+     items.map(([value,text])=>btn(key+':'+value,text,'','aria-pressed="'+(value===active)+'"')).join('')+'</div>'
+ }
+ return '<section class="typepanel">'+
+   row('speed','文字表示',[['step','一文字ずつ'],['all','一括']],opts.instant?'all':'step')+
+   row('size','文字の大きさ',[['normal','標準'],['big','大きめ']],opts.size===1?'normal':'big')+
+   '</section>'
+}
+function refreshPreferences(){
+ const toggle=panel.querySelector('.mixswitch');
+ if(!toggle)return;
+ toggle.setAttribute('aria-pressed',String(opts.sound));
+ toggle.querySelector('span').textContent=opts.sound?'オン':'オフ';
+ toggle.querySelector('svg').outerHTML=icon(opts.sound?'on':'off');
+ const selected=['speed:'+(opts.instant?'all':'step'),'size:'+(opts.size===1?'normal':'big')];
+ panel.querySelectorAll('.type-setting button').forEach(b=>b.setAttribute('aria-pressed',String(selected.includes(b.dataset.do))))
 }
 function changeVolume(e){
  const input=e.target;
@@ -38,9 +64,51 @@ function replayButton(key,title,question=false){
  const text=title||effects.bank[key].name;
  return btn('listen:'+key,icon('play')+' '+text,'listen'+(question?' caseclues':''),'aria-label="'+text+'を聞く"')
 }
+// Both recordings share one time scale. The visible envelope also works
+// without an AudioContext, so silencing the game never hides a clue.
+const envelopes=new Map();
+function waveform(k,span){
+ const id=k+'/'+span;
+ if(envelopes.has(id))return envelopes.get(id);
+ const pcm=effects.render(k),count=78,step=span*effects.rate/count;
+ let bars=[],peak=.0001;
+ for(let i=0;i<count;i++){
+   const start=Math.round(i*step),end=Math.min(pcm.length,Math.round((i+1)*step));
+   let value=0;
+   for(let j=start;j<end;j++)value=Math.max(value,Math.abs(pcm[j]));
+   bars.push(value);peak=Math.max(peak,value)
+ }
+ const path=bars.map((v,i)=>{
+   if(!v)return '';
+   const height=Math.max(1,Math.round(15*Math.pow(v/peak,.54)));
+   return 'M'+(2+i*4)+' '+(16-height)+'v'+height*2
+ }).join('');
+ const svg='<svg class="waveform" aria-hidden="true" viewBox="0 0 312 32" preserveAspectRatio="none"><path d="'+path+'"/></svg>';
+ envelopes.set(id,svg);return svg
+}
 function compareClips(n){
  if(!n.clips)return '';
- return '<div class="comparison">'+n.clips.map(([k,s])=>replayButton(k,s,true)).join('')+'</div>'
+ const span=Math.max(...n.clips.map(([k])=>effects.bank[k].length));
+ return '<div class="comparison" role="group" aria-label="二つの音を聞き比べる">'+n.clips.map(([k,s])=>{
+   const sec=effects.bank[k].length;
+   return btn('listen:'+k,icon('play')+'<span>'+s+'</span><span class="timeline">'+waveform(k,span)+'<span class="cursor"></span></span><small>'+sec.toFixed(2)+'秒</small>',
+   'listen caseclues clip','style="--end:'+sec*100/span+'%" aria-label="'+s+'を聞く、'+sec.toFixed(2)+'秒"')
+ }).join('')+'</div>'
+}
+function pageReplay(k){
+ if(!effects.bank[k])return '';
+ return btn('listen:'+k,icon('play')+'<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 8v4M6 5v10M10 2v16M14 7v6M18 4v12M22 6v8M26 3v14M30 8v4"/></svg>',
+   'listen inline-replay','title="このページの音を聞き直す" aria-label="このページの音を聞き直す"')
+}
+function markPlayback(k,source){
+ const root=panel.open?panel:app;
+ const button=root.querySelector('[data-do="listen:'+k+'"]');
+ if(!button)return;
+ button.style.setProperty('--duration',source.src.buffer.duration+'s');
+ // Restart even if the same clip is selected twice in quick succession.
+ button.getBoundingClientRect();
+ button.classList.add('playing');
+ source.clearIndicator=()=>button.classList.remove('playing')
 }
 function clueAudio(id){
  const sounds=[...new Set(nodes[id].pages.map(p=>p.sfx).filter(Boolean))];
@@ -49,13 +117,17 @@ function clueAudio(id){
 function listenTo(key){
  const spec=effects.bank[key];if(!spec)return;
  const root=panel.open?panel:app;
- const message=(!opts.sound||!opts.vol||!opts.fx)?'消音中です':spec.spooky&&opts.fear==='off'?'怖い音はオフです':
-   cue(key)?spec.name+'　再生中':'音声を再生できません';
- let indicator=root.querySelector('.soundstatus');
- if(!indicator){
-   indicator=document.createElement('div');indicator.className='soundstatus';indicator.setAttribute('role','status');root.append(indicator)
+ if(mode==='read'&&!panel.open)stop();
+ const muted=!opts.sound||!opts.vol||!opts.fx;
+ const error=muted?'消音中です':spec.spooky&&opts.fear==='off'?'怖い音はオフです':
+   cue(key)?'':'音声を再生できません';
+ root.querySelector('.soundstatus')?.remove();
+ if(!error){
+   if(mode==='read'&&!panel.open&&key===here().sfx)sceneVisuals.draw();
+   return
  }
- clearTimeout(indicator.timeout);
- indicator.textContent=message;
- indicator.timeout=setTimeout(()=>indicator.remove(),Math.max(1250,spec.length*1000))
+ const indicator=document.createElement('div');
+ indicator.className='soundstatus';indicator.setAttribute('role','status');root.append(indicator);
+ indicator.textContent=error;
+ setTimeout(()=>indicator.remove(),1450)
 }

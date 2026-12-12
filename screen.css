@@ -25,6 +25,16 @@ body[data-visuals=off] #art img{transition:none}
 #effects .gleam{background:radial-gradient(ellipse at 55% 39%,#ffe7ab64,transparent 50%);animation-duration:1.83s}
 #effects .stage{background:conic-gradient(from 157deg at 50% -19%,transparent,#ffdfa034 11deg,#ffe0ab4a 25deg,transparent 47deg);animation-duration:2.5s}
 #effects .light{background:radial-gradient(ellipse at 36% 34%,#ffedb34f,transparent 62%)}
+
+/* A pair of light touches for the two tones, then two short glass echoes. */
+#effects .rings[data-cue^=busy]{animation:none}
+#effects .rings[data-cue^=busy]:before{animation:echo-ring .85s ease-out .095s both}
+#effects .rings[data-cue^=busy]:after{animation:echo-ring .85s ease-out .685s both}
+#effects .rings[data-cue=busyIce] span{position:absolute;inset:0;background:radial-gradient(ellipse at 56% 43%,#bdeeff48,transparent 28%);animation:glass 1.84s linear both}
+#effects .rings[data-cue=ice]:after{animation-delay:.21s}
+#effects .beats[data-cue=heart]{animation:heartbeat 1.72s ease-out both}
+@keyframes heartbeat{0%,2%,22%,56%,81%,100%{opacity:0}5%,60%{opacity:1}11%,65%{opacity:.2}15%,70%{opacity:.66}}
+@keyframes glass{0%,66%,98%,100%{opacity:0}69%{opacity:.91}77%{opacity:.23}81%{opacity:.74}}
 @keyframes drift{0%{transform:translate(0,0) scale(var(--z))}48%{transform:translate(4vw,51vh) scale(var(--z))}100%{transform:translate(-2vw,114vh) scale(var(--z))}}
 @keyframes rain-down{from{transform:translate(4vw,0) rotate(8deg) scale(var(--z))}to{transform:translate(-12vh,116vh) rotate(8deg) scale(var(--z))}}
 @keyframes petal-down{0%{transform:translate(5vw,0) rotate(4deg) scale(var(--z))}29%{transform:translate(-6vw,29vh) rotate(155deg) rotateX(70deg) scale(var(--z))}65%{transform:translate(2vw,72vh) rotate(345deg) scale(var(--z))}100%{transform:translate(-12vw,119vh) rotate(520deg) rotateX(50deg) scale(var(--z))}}
