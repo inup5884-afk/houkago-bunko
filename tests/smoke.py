@@ -21,13 +21,15 @@ def test(pw):
                 p.wait_for_timeout(180)
                 p.screenshot(path='../../work/'+k+str(size[0])+'.jpg')
         shot('shelf')
+        tap('choose:1');assert '鍵のかかった本' in p.inner_text('dialog');tap('close')
         tap('choose:0');shot('detail');tap('start');shot('scene')
         go();shot('pick')
         assert p.locator('.questions button').count()==3
         tap('pick:2');go();shot('bad')
         assert p.locator('.sign').inner_text()=='未完'
         assert 'BAD END' in p.inner_text('main')
-        tap('retry')
+        tap('home');tap('choose:1');assert '鍵のかかった本' in p.inner_text('dialog')
+        tap('close');tap('choose:0');tap('retry')
         assert p.locator('.questions button').count()==3
         tap('pick:0');go();tap('pick:0');go();tap('pick:0');go();shot('good')
         assert p.locator('.sign').inner_text()=='完'
