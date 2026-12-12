@@ -43,7 +43,14 @@ function planWeek(path){
  if(seq[0]+seq[2]+seq[4]==='bbb')return 3;
  return seq[5]==='b'?5:1
  }
- week[path||'z']=[day+'・魔法 '+used+' 回',lead+line,'第'+(i+1)+'日　今日の選択',[a,next('a')],[b,next('b')]];
+ week[path||'z']=[day+'・魔法 '+used+' 回',lead+line,'第'+(i+1)+'日　今日の選択',[a,i===6?'bow'+path+'a':next('a')],[b,i===6?'bow'+path+'b':next('b')]];
+ if(i===6)for(const pick of ['a','b']){
+ const result=next(pick),total=used+(pick==='a'?1:0);
+ let action=pick==='a'?'最後の魔法をかける。透き通った裾に、客席の光がまたたいた。':'上履きのかかとを合わせて、私はゆっくり、ロープを引いた。';
+ if(result===4)action+='靴の裏が、ぴしりと鳴った。';
+ if(result===6)action+='七日間、靴の声は聞こえた。でも私は一度も、返事をしなかった。';
+ S('v13_bow'+path+pick,'七日目・開幕','魔法を使った日　'+total+' / 7','art13','spring',action,'v13_'+result)
+ }
  if(i<6){planWeek(path+'a');planWeek(path+'b')}
 }
 planWeek('');
