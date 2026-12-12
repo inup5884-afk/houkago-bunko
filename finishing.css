@@ -1,0 +1,109 @@
+/* Shelf and current volume */
+.shelf .tools button,.report,.snav button,.hud .round{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.resume{display:inline-flex;align-items:center;gap:.65em;min-height:44px;margin-top:8px;color:#34223b;
+ padding:8px 18px;border-radius:28px;font:600 15px/1.4 var(--sans);letter-spacing:.05em;
+ background:linear-gradient(105deg,#ffdaa6,#fff1d8 82%);box-shadow:0 4px 24px #110e2d66,inset 0 0 0 1px #fffbdf}
+.resume span{border-right:1px solid #73493955;padding-right:.7em;font-size:.9em}
+.resume svg:first-child{fill:#733b4a22}
+.shelfposition{position:absolute;bottom:calc(100% + clamp(7px,1.35vh,18px));left:50%;transform:translateX(-50%);
+ display:flex;gap:11px;align-items:center;letter-spacing:.12em;color:#fff4e4;font:13px Georgia,serif;text-shadow:0 1px 4px #120822}
+.shelfposition span{display:flex;gap:4px}
+.shelfposition i{height:3px;width:clamp(7px,2vw,13px);background:#f6e2de70;border-radius:4px;box-shadow:0 0 4px #12082b77}
+.shelfposition .active{background:#ffda9b;width:22px;box-shadow:0 0 8px #ffa33899}
+.catalog .indexrow img{width:34px;height:48px;object-fit:cover;border-radius:2px;box-shadow:1px 2px 3px #0c0d1d}
+.catalog .indexrow{padding:9px 3px;line-height:1.5}
+.catalog .sealed img{opacity:.66}
+.catalog .sealed{color:#dadbe7}
+.catalog .indexrow small:last-child{min-width:42px;text-align:right}
+.actions button.primary{border-radius:9px;background:linear-gradient(103deg,#ffdcad,#fff0d9);box-shadow:inset 0 1px #fff4cf,0 3px 9px #0f0b2526}
+.details .actions button,.actions .nightlink{text-wrap:balance}
+.bookInfo h3 span{display:inline-block}
+.bookInfo h3 big{font-size:inherit}
+.actions button.nightlink{display:grid;grid-template-columns:auto 1fr;column-gap:12px;text-align:left;align-items:center;text-wrap:pretty}
+.nightlink b{font:600 13px var(--sans);grid-row:1/3;border-right:1px solid #a5c5e455;padding-right:10px;white-space:nowrap}
+.nightlink small{grid-column:2}
+@media(max-width:365px){.actions button.nightlink{font-size:14px;column-gap:7px;padding:9px}.nightlink b{padding-right:6px}}
+.ptop h2,.bookInfo h3,.hud>div,.questions h2{text-wrap:balance}
+.ptop .round:focus-visible{outline-offset:-3px;outline-width:1px}
+@media(max-aspect-ratio:1/1){
+ .shelfposition{bottom:calc(100% + 2vh)}
+ .shelf .mast h1{margin-top:.25em;margin-bottom:.2em}
+ .resume{margin-top:12px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .shelf .mast{top:14.8%}
+ .shelf .mast h1{font-size:min(10vw,5.4vh)}
+ .shelf .mast p{letter-spacing:.14em}
+ .snav{bottom:max(var(--bottom),4%)}
+}
+@media(max-height:720px) and (orientation:portrait){
+ .shelf .mast{top:12%}
+ .resume{margin-top:4px;padding:7px 13px;font-size:14px}
+ .shelfposition{bottom:calc(100% + 1.2vh)}
+}
+@media(max-height:720px) and (orientation:landscape){
+ .mast{top:3%}
+ .resume{min-height:36px;padding:6px 12px;font-size:13px;margin:0}
+ .snav{bottom:2.2%}
+ .shelfposition{bottom:calc(100% + .9vh)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .shelfposition{display:none}
+ .snav{bottom:1%}
+ .shelf:has(.resume) h1{display:none}
+ .resume{min-height:32px}
+ .display .book{width:min(38vh,24vw)}
+}
+/* Text, controls and choices */
+.nocturne{--accent:#b7e5ff}
+.speaker i{opacity:.9;height:2px;background:linear-gradient(90deg,var(--accent) var(--progress),#fff3 var(--progress));border-radius:4px}
+.speaker small{font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#fff3ea}
+.markhere[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.markhere[aria-pressed=true] svg{fill:currentColor}
+.hud aside{flex:none}
+.readnav{gap:0}
+.readnav button{padding:4px clamp(11px,2vw,28px);justify-content:center;min-height:44px;border-radius:8px;position:relative}
+.readnav button+button:before{content:"";height:1em;width:1px;position:absolute;left:0;background:#f8e2d23b}
+.readnav svg{color:var(--accent);width:1.2em}
+#turn{bottom:0;right:0;display:flex;align-items:center;gap:3px;letter-spacing:.1em;font:13px/1.6 var(--sans);color:var(--accent)}
+#turn.ready{animation:none}
+#turn svg{stroke-width:2;width:1em;height:1em}
+#line{padding-bottom:1.3em;padding-right:0;white-space:pre-line}
+.question{background:linear-gradient(#0c102b63,#0e102aba 37%,#0e102aca 68%,#0c102b86)}
+.questions{scrollbar-width:thin;scrollbar-color:#eed1aa80 transparent}
+.questions h2{line-height:1.58;margin:.65em auto .95em;letter-spacing:.055em}
+.questions button:not(.caseclues){border-radius:11px;border-color:#dec9c377;line-height:1.52;letter-spacing:.035em;
+ background:linear-gradient(107deg,#252641eb,#151931f2);padding:.83em 1em;box-shadow:inset 0 1px #fff1}
+.questions button:not(.caseclues) i{border-radius:50%;border:1px solid #fbdecd59;text-align:center;background:#0d102444;
+ font:italic 1.02em/1.8 Georgia,serif;flex:0 0 1.8em;aspect-ratio:1}
+.questions button.new:not(.caseclues){border-color:var(--accent);background:linear-gradient(110deg,#34304c,#1d223e)}
+.questions button.picked{border-style:dashed;border-color:#c7cada85}
+.questions button em{color:var(--accent);letter-spacing:0}
+.questions button em:empty{display:none}
+.questions .picked em{color:#cecde4}
+.questions button.new em{font-weight:bold}
+@media(hover:hover){
+ .shelf .resume:hover,.questions button:not(.caseclues):hover{color:#2b1c31;background:linear-gradient(110deg,#ffdfb2,#fff3e3)}
+ .questions button:not(.caseclues):hover i{background:#fff3;border-color:#74354e77}
+ .questions button:not(.caseclues):hover :is(i,em){color:#733b4a}
+}
+@media(max-width:600px){
+ .readnav button{padding:3px min(3.2vw,13px)}
+ .readnav:has([data-do=skip]) button{padding-inline:2vw}
+ .questions button:not(.caseclues){padding:.78em .7em}
+ .hud>div{line-height:1.48}
+}
+@media(max-width:370px){
+ .readnav button{letter-spacing:0}
+ .hud aside .round{width:38px;height:38px;min-height:38px}
+ .hud aside{gap:4px}
+ .hud>div{font-size:14px}
+ .hud small{font-size:12px}
+ .questions button:not(.caseclues){font-size:15px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .questions button:not(.caseclues){padding:.4em .7em;line-height:1.3;margin:.32em 0;font-size:14px}
+ .questions h2{line-height:1.4;margin:.3em auto}
+ .readnav button{min-height:36px}
+ #turn{font-size:12px}
+}

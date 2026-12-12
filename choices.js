@@ -5,7 +5,9 @@ function canPick(g,done,path){
  if(!g)return true;
  if(g==='more')return done.some(i=>ends[i].ok);
  if(typeof g==='string')return special[g].every(i=>done.includes(i));
- return (!g.have||g.have.some(id=>path.includes(id)))&&
+ return (!g.feel||(feelings(path)[g.feel[0]]||0)>=g.feel[1])&&
+ (!g.all||g.all.every(id=>path.includes(id)))&&
+ (!g.have||g.have.some(id=>path.includes(id)))&&
  (!g.lost||!g.lost.some(id=>path.includes(id)))&&
  (!g.after||g.after.every(x=>done.includes(x)))&&(!g.clear||done.some(i=>ends[i].ok))
 }

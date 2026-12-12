@@ -1,11 +1,19 @@
 const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
 const source=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['reader.js','sound.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
-const {library,nodes,ends,shownOptions}=vm.runInNewContext(source+'\n;({library,nodes,ends,shownOptions})');
+const {library,nodes,ends,shownOptions,gallery,keepsakes}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes})');
 const used=new Set(),got=new Set();
-for(const b of library){
+assert.equal(keepsakes.length,library.length);
+for(const [i,b] of library.entries()){
+  assert(keepsakes[i].length===7&&keepsakes[i].every(Boolean),b.id+' bonus text');
+  for(const pic of gallery(b,i))assert(fs.existsSync('assets/'+pic+'.webp'),b.id+' gallery '+pic)
+}
+const nights=library.flatMap(b=>b.night?[b.night]:[]);
+for(const b of [...library,...nights]){
   const seen=new Set(),counts=new Set();
+  const side=nights.includes(b);
+  const special=side||b.id==='lastreader';
   const extra=b.list.filter(n=>n>10000);
-  assert.equal(extra.length,library.indexOf(b)<3?6:4,b.title+' extra endings');
+  if(!special)assert.equal(extra.length,([9,8,8][library.indexOf(b)]||5)+(b.inspired?2:0),b.title+' extra endings');
   assert.equal(new Set(b.list).size,b.list.length);
   for(const x of b.list)assert(ends[x]?.hint&&ends[x].title&&ends[x].quote,'ending details '+x);
   function visit(id,path=[]){
@@ -20,17 +28,26 @@ for(const b of library){
     return options.flatMap(a=>visit(a.to,[...path,id]))
   }
   const first=new Set(visit(b.start));assert([...first].some(x=>ends[x].ok));assert([...first].some(x=>!ends[x].ok));
-  assert(extra.some(x=>first.has(x))&&extra.some(x=>!first.has(x)),b.title+' new first-read and replay endings');
+  if(!special)assert(extra.some(x=>first.has(x))&&extra.some(x=>!first.has(x)),b.title+' new first-read and replay endings');
   // Incomplete endings alone must not open the cleared-book options.
   for(const x of first)if(!ends[x].ok)seen.add(x);
-  if(extra.length===4)assert(!visit(b.start).includes(extra.at(-1)),b.title+' premature secret');
+  if(!side&&library.indexOf(b)>=3&&!special)assert(!visit(b.start).includes(extra[3]),b.title+' premature secret');
   for(let i=0;i<5;i++)for(const x of visit(b.start))seen.add(x);
   assert.equal(seen.size,b.list.length,b.title);assert(fs.existsSync('assets/'+b.cover+'.webp'));
-  assert.equal(counts.size,3,b.title+' should support 2,3,4 options');console.log(b.title,first.size,'->',seen.size,[...counts].sort().join('/'))
+  if(!side)assert.equal(counts.size,3,b.title+' should support 2,3,4 options');else assert(counts.size>=2);console.log(b.title,first.size,'->',seen.size,[...counts].sort().join('/'))
 }
 assert.equal(got.size,Object.keys(ends).length);assert.equal(used.size,Object.keys(nodes).length);
 const points=Object.values(nodes).filter(n=>n.next.a).length;
 const good=Object.values(ends).filter(e=>e.ok).length;
-assert.deepEqual([library.length,points,got.size,good],[28,346,291,223],'update the catalog totals when changing the collection');
+assert.equal(nights.length,28);
+assert.deepEqual([library.length,points,got.size,good],[29,539,425,320]);
+assert.equal(library.slice(0,28).flatMap(b=>b.list).filter(x=>ends[x].ok).length,261);
+assert(nodes.tear.pages.some(p=>p.line.includes('返さないとって')));
+assert(nodes.photoWhy.pages.some(p=>p.line.includes('……え？')));
+const pages=Object.values(nodes).flatMap(n=>n.pages);
+assert(library.every(b=>nodes[b.start].pages.filter(p=>p.added).length>=3));
+assert.equal(pages.filter(p=>p.added).length,110);
+assert.equal(pages.length,2846);
+console.log(pages.length,'pages,',nights.length,'night chapters');
 console.log(points,'decisions',good,'complete',got.size-good,'incomplete');
 console.log('OK',library.length,'books',used.size,'scenes',got.size,'endings');

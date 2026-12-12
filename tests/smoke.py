@@ -31,7 +31,9 @@ def test(pw):
         tap('home');tap('choose:1');assert '鍵のかかった本' in p.inner_text('dialog')
         tap('close');tap('choose:0');tap('retry')
         assert p.locator('.questions button').count()==3
-        tap('pick:0');go();tap('pick:0');go();tap('pick:0');go();tap('pick:0');go();shot('good')
+        for _ in range(7):
+            tap('pick:0');go()
+        shot('good')
         assert p.locator('.sign').inner_text()=='完'
         assert 'CLEAR' in p.inner_text('main')
         tap('start');go();assert p.locator('.questions button').count()==4
@@ -40,7 +42,8 @@ def test(pw):
         tap('menu');tap('home')
         tap('choose:1');tap('start');go()
         assert p.locator('.questions button').count()==3
-        tap('pick:0');go();tap('pick:0');go();tap('pick:0');go();tap('pick:0');go()
+        for _ in range(7):
+            tap('pick:0');go()
         assert p.locator('.sign').inner_text()=='完'
         assert not errors,errors
         print('Playwright PASS',size)

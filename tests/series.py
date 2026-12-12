@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     p.reload()
     assert p.evaluate('library.every(b=>unlocked(b)&&record(b).finished.length===2)')
     assert p.locator('.display [data-do="choose:27"]').count()==1
-    # Follow the new branches from the beginning using only available actions.
+    # Follow all regular branches from the beginning using only available actions.
     extra=p.evaluate("""()=>{
       const tap=k=>{
         const root=panel.open?panel:app;
@@ -90,11 +90,14 @@ with sync_playwright() as pw:
         }
       };
       let found=0;
-      for(const [i,b] of library.entries()){
-        for(const end of b.list.filter(n=>n>10000)){
+      for(const [i,b] of library.slice(0,28).entries()){
+        const remaining=new Set(b.list);
+        while(remaining.size){
           tap('index');tap('choose:'+i);tap('start');
+          const end=[...remaining].find(key=>route(book.start,key));
+          if(!end)throw Error('Not available '+[...remaining].join(','));
           const path=route(book.start,end);
-          if(!path)throw Error('Not available '+end);
+          remaining.delete(end);
           for(let j=0;j<130&&mode!=='ending';j++){
             if(mode==='question'){
               const n=currentNode(),to=path[path.indexOf(n.id)+1];
@@ -109,10 +112,10 @@ with sync_playwright() as pw:
       }
       return found
     }""")
-    assert extra==118,extra
+    assert extra==333,extra
     p.reload()
-    assert p.evaluate('library.every(b=>b.list.filter(x=>x>10000).every(x=>record(b).finished.includes(x)))')
-    print('PASS',extra,'new endings through the UI including replay branches')
+    assert p.evaluate('library.length===29 && library.slice(0,28).every(b=>b.list.every(x=>record(b).finished.includes(x)))')
+    print('PASS',extra,'main endings through the UI including replay branches')
     assert not errors,errors
     print('PASS',count,'books, incomplete and clear, unlock, persistence, no page errors')
     browser.close()

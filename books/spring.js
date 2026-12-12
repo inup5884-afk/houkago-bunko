@@ -6,6 +6,7 @@ function scene(id,title,place,pic,mood,body,next){
     row=row.trim(); if(!row)continue;
     if(row.startsWith('@')){let [p,t,m]=row.slice(1).split(' ');pic=p;place=t||place;mood=m||mood;continue}
     if(row.startsWith('!')){sfx=row.slice(1);continue}
+    if(row.indexOf('|')!==row.lastIndexOf('|'))throw Error('Multiple speakers on one line in '+id);
     let [who,line]=row.includes('|')?row.split('|'):['',row];
     pages.push({pic,place,mood,sfx,who,line:line.replaceAll('／','\n')});sfx='';
   }
@@ -21,7 +22,7 @@ E(4,'遠回りに、もう一周','love','明日は、私から誘う番。','�
 E(5,'きみの隣、予約済み','love','一行目から、私の名前だった。','二人の話を聞いたあと、律の本を開く。')
 E(6,'ふたりの作戦会議','friend','好きな人ができたら、一番に言うね。','返事を書く時間に、陽菜の話も聞いてみる。')
 S('open','好きな人と、隣の席の人','金曜日・放課後','class','spring',`
-美月|「ねえ、律。男子ってさ、好きでもない子に／『明日も話したい』とか送る？」
+美月|「ねえ、律。男子ってさ、／好きでもない子に／『明日も話したい』とか送る？」
 @notes
 !snap
 カチッ。／隣の席で、シャーペンの芯が折れた。
