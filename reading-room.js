@@ -69,7 +69,7 @@ function choiceRow(a,i,id){
  return btn('pick:'+i,'<i>'+String.fromCharCode(65+i)+'</i><span>'+a.label+'</span><em>'+label+'</em>',used?'picked':label?'new':'')
 }
 function bookmarkButton(){
- const on=log.mark&&log.mark.p===state.p&&log.mark.path.join('/')===state.path.join('/');
+ const on=log.mark&&log.mark.margin===state.margin&&log.mark.p===state.p&&log.mark.path.join('/')===state.path.join('/');
  return btn('saveMark',icon('mark'),'round markhere','aria-pressed="'+!!on+'" title="ここにしおりを挟む" aria-label="ここにしおりを挟む"')
 }
 function catalogRow(b,i){
@@ -191,16 +191,16 @@ function compact(){
  pop('分岐一覧',btn('mapback',icon('map')+' チャート','slim')+rows.join(''),'treemap')
 }
 function saveMark(){
- log.mark={path:[...state.path],p:state.p};
+ log.mark={path:[...state.path],p:state.p};if(state.margin)log.mark.margin=state.margin;
  stop();persist();close();if($('.markhere'))$('.markhere').outerHTML=bookmarkButton();
  toast('「'+currentNode().title+'」にしおりを挟みました')
 }
-function goMark(){if(log.mark)jump(log.mark.path,log.mark.p)}
+function goMark(){if(log.mark)jump(log.mark.path,log.mark.p,log.mark.margin)}
 function markLink(){
  return log.mark?btn('goMark',icon('mark')+' しおりから　<span>'+nodes[log.mark.path.at(-1)].title+'</span>'):''
 }
 // A former question page can share its number with newly appended prose.
-function pageKey(n,i){return n.id+':'+(n.pages[i]?.added?'added:':'')+i}
+function pageKey(n,i){return n.id+':'+(n.pages[i]?.deep?'deep:':n.pages[i]?.added?'added:':'')+i}
 function fastForward(){
  stop();finishText();
  while(true){

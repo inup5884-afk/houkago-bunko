@@ -1,6 +1,6 @@
 const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
 const source=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['reader.js','sound.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
-const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints})');
+const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers})');
 const used=new Set(),got=new Set();
 assert.equal(keepsakes.length,library.length);
 for(const [i,b] of library.entries()){
@@ -47,10 +47,11 @@ assert(nodes.photoWhy.pages.some(p=>p.line.includes('……え？')));
 const pages=Object.values(nodes).flatMap(n=>n.pages);
 assert(library.every(b=>nodes[b.start].pages.filter(p=>p.added).length>=3));
 assert.equal(pages.filter(p=>p.added).length,110);
-assert.equal(pages.length,2927);
+assert.equal(pages.length,3064);
+assert.equal(pages.filter(p=>p.deep).length,137);
 const bank=Function(fs.readFileSync('effects.js','utf8')+';return effects')();
 const scored=pages.filter(p=>p.sfx);
-assert.equal(scored.length,587);
+assert.equal(scored.length,598);
 assert.equal(new Set(scored.map(p=>p.sfx)).size,112);
 for(const page of scored)assert(bank.bank[page.sfx],page.sfx);
 for(const [k,v] of Object.entries(bank.bank)){
@@ -80,3 +81,19 @@ assert.equal(views,33);
 console.log(pages.length,'pages,',nights.length,'night chapters,',views,'viewpoints');
 console.log(points,'decisions',good,'complete',got.size-good,'incomplete');
 console.log('OK',library.length,'books',used.size,'scenes',got.size,'endings');
+
+const sides=Object.values(sideStories);
+assert.equal(sides.length,45);assert.equal(Object.keys(links).length,29);assert.equal(Object.keys(whispers).length,10);
+for(const n of Object.values(nodes))if(n.next.a){
+ assert.equal(signals[n.id].length,n.next.a.length,n.id);
+ assert.match(signals[n.id],/^[flbqc-]+$/);
+}
+for(const s of sides){
+ assert(bank.bank[s.sound]&&s.pages.every(Boolean)&&s.choices.length>=2&&s.choices.length<=4,s.key);
+ assert(fs.existsSync('assets/'+s.pic+'.webp'),s.pic);
+ for(const a of s.choices)assert(a[1]&&a[2]&&a[3]&&/^[flbqc-]$/.test(a[0]))
+}
+assert.equal(Object.values(signals).join('').replaceAll('-','').length,1588);
+assert.equal(sides.flatMap(s=>s.choices).length,95);
+assert.equal(sides.reduce((sum,s)=>sum+s.pages.length+s.choices.reduce((m,x)=>m+x[3].split('~').length,0),0),338);
+console.log(sides.length,'side stories,',sides.flatMap(s=>s.choices).length,'side endings')

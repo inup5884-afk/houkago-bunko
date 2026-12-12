@@ -69,6 +69,6 @@ function readingCard(){
  return '<section class="reader-card'+(all?' stamped':'')+'" aria-label="読書カード">'+heading+
    '<div aria-hidden="true" class="spines">'+spines+'</div>'+nextReading(s)+'</section>'+
    '<div class="cardstats"><div><small>本編の「完」</small><b>'+s.good+' / '+s.target+'</b><em>'+fraction(s.good,s.target)+'%</em></div>'+
-   '<div><small>「完」を全種集めた巻</small><b>'+s.full+' / '+s.books+' 巻</b></div></div>'+pocket+
+   '<div><small>「完」を全種集めた巻</small><b>'+s.full+' / '+s.books+' 巻</b></div></div>'+pocket+personality.link('shelf')+extras.deliveries()+
    '<h3 class="volumeheading">各巻の記録</h3><p class="guide">本編で「完」を一つ見つけると、その巻はクリア。隠し巻・夜の章・未完は別集計です。巻を押すと結末とヒントを読めます。</p>'
 }
