@@ -1,6 +1,6 @@
 const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
 const source=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['reader.js','sound.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
-const {library,nodes,ends,shownOptions,gallery,keepsakes}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes})');
+const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints})');
 const used=new Set(),got=new Set();
 assert.equal(keepsakes.length,library.length);
 for(const [i,b] of library.entries()){
@@ -48,6 +48,17 @@ const pages=Object.values(nodes).flatMap(n=>n.pages);
 assert(library.every(b=>nodes[b.start].pages.filter(p=>p.added).length>=3));
 assert.equal(pages.filter(p=>p.added).length,110);
 assert.equal(pages.length,2846);
-console.log(pages.length,'pages,',nights.length,'night chapters');
+for(const b of library)assert(viewpoints[b.start]?.length,'missing viewpoint '+b.title);
+for(const [id,views] of Object.entries(viewpoints)){
+  const n=nodes[id];assert(n.next.a);
+  const lines=n.pages.map(p=>p.line).join('');
+  for(const v of views){
+    assert(v.name&&v.title&&v.echo&&v.first&&v.action&&v.last&&fs.existsSync('assets/'+v.pic+'.webp'),v.title);
+    assert(lines.includes(v.echo),id+' missing scene quote '+v.echo)
+  }
+}
+const views=Object.values(viewpoints).flat().length;
+assert.equal(views,33);
+console.log(pages.length,'pages,',nights.length,'night chapters,',views,'viewpoints');
 console.log(points,'decisions',good,'complete',got.size-good,'incomplete');
 console.log('OK',library.length,'books',used.size,'scenes',got.size,'endings');

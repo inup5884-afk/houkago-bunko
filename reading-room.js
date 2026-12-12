@@ -35,6 +35,34 @@ function shelfPosition(){
  return '<div class="shelfposition" aria-live="polite" aria-label="全'+size+'棚の'+(current+1)+'棚目">'+
    pad(current+1)+'<span>'+Array.from({length:size},(_,i)=>'<i'+(i===current?' class="active"':'')+'></i>').join('')+'</span>'+pad(size)+'</div>'
 }
+// A side of the same moment, independent of the reader's path and ending count.
+function currentViews(){
+ if(mode!=='question'||atNight()||!unlocked(book))return [];
+ return viewpoints[currentNode().id]||[]
+}
+function viewKey(i){return currentNode().id+'#'+i}
+function viewLink(){
+ const views=currentViews();
+ if(!views.length)return '';
+ const next=views.findIndex((_,i)=>!log.views?.includes(viewKey(i)));
+ return btn('view:'+Math.max(next,0)+':0',icon('book')+' もうひとつの視点 <b>'+views.map(x=>x.name).join('・')+'</b>'+
+   (next<0?'<small>既読</small>':icon('next')),'viewlink')
+}
+function showView(i,side){
+ const views=currentViews(),v=views[i];
+ if(!v||![0,1].includes(side))return;
+ if(side&&!log.views?.includes(viewKey(i))){
+   (log.views??=[]).push(viewKey(i));persist()
+ }
+ const tabs=views.length>1?'<div class="viewtabs">'+views.map((x,j)=>
+   btn('view:'+j+':0',x.name+(log.views?.includes(viewKey(j))?' <small>既読</small>':''),'','aria-pressed="'+(i===j)+'"')).join('')+'</div>':'';
+ const heading='<div class="viewart" style="--photo:url('+asset(v.pic)+')"><small>'+v.name+'の視点　'+(side+1)+' / 2</small><h3>'+v.title+'</h3></div>';
+ const text='<article class="viewtext"><div class="echoquote">「'+v.echo+'」</div>'+
+    (side?v.last:v.first).split('~').map(t=>'<p>'+t+'</p>').join('')+'</article>';
+ const buttons=side?btn('view:'+i+':0',icon('back')+' 前へ')+btn('close','選択に戻る','primary'):
+   btn('close','選択に戻る')+btn('view:'+i+':1',v.action+' '+icon('next'),'primary');
+ pop('もうひとつの視点',tabs+heading+text+'<nav class="actions viewnav">'+buttons+'</nav>','viewpage'+(side?' secondpage':''))
+}
 function choiceRow(a,i,id){
  const used=log.visited.includes(id+'-'+a.to);
  const label=used?'選択済':a.gate?(a.gate.feel?'気持ち':a.gate.have?'条件':'新着'):a.fresh||a.legacy?'追加':'';

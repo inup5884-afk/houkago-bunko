@@ -30,6 +30,69 @@
  .shelf .mast h1{margin-top:.25em;margin-bottom:.2em}
  .resume{margin-top:12px}
 }
+
+/* A second narrator at a branch. These controls never occupy a choice slot. */
+.viewchoice{max-height:calc(100dvh - 178px);width:100%;text-align:center;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.viewchoice .questions{max-height:none;overflow:visible}
+.viewchoice .questions h2{margin:.7em auto}
+.viewlink{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ min-height:44px;padding:8px 16px;max-width:91%;border-radius:28px;border:1px solid #f6d9ac88;
+ background:linear-gradient(115deg,#161329eb,#2b263ee8);font:14px/1.45 var(--sans);color:var(--gold)}
+.viewlink b{padding-left:9px;border-left:1px solid #f6d9ac66;color:#fff4e4}
+.viewlink small,.viewtabs small{font-size:11px;color:#cec4dd}
+.viewpage{width:min(500px,94vw)}
+.viewpage .scroll{padding:0 6% 24px}
+.viewtabs{display:flex;gap:8px;padding:12px 0}
+.viewtabs button{flex:1;min-height:43px;border:1px solid var(--line);border-radius:9px;font-size:16px}
+.viewtabs [aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#ffffff0e}
+.viewart{min-height:clamp(92px,16vh,148px);padding:15px 18px;border-radius:9px;display:flex;
+ flex-direction:column;justify-content:flex-end;
+ background:linear-gradient(15deg,#101025fc 0%,#12132ac2 39%,#14163026 96%),var(--photo) 50% 39%/cover;
+ box-shadow:inset 0 0 0 1px #ffefcf29;text-align:left;text-shadow:0 1px 4px #080718}
+.viewart:first-child{margin-top:16px}
+.viewart small{font:13px var(--sans);color:var(--accent)}
+.viewart h3{letter-spacing:.05em;margin:4px 0 0;line-height:1.4}
+.viewtext{font-size:calc(17px * var(--size))}
+.viewtext p{line-height:1.95}
+.viewtext p,.questions button span{text-wrap:pretty}
+.viewchoice .questions button span{text-wrap:balance}
+.viewpage .scroll{scrollbar-gutter:stable}
+@media(max-height:680px){
+ .secondpage .echoquote{display:none}
+ .secondpage .viewart{min-height:60px;background-position:center center}
+ .secondpage .viewart h3{font-size:16px}
+ .secondpage .viewtext p{margin:7px 0;line-height:1.6}
+ .viewpage .viewnav{position:sticky;bottom:-14px;background:#161831;padding-block:8px;box-shadow:0 -10px 16px #161831}
+}
+.echoquote{margin-top:18px;padding:4px 8px;border-left:2px solid var(--accent);font-size:.9em;color:var(--accent)}
+.viewnav{grid-template-columns:auto 1fr;margin-top:20px}
+.viewnav button{font-size:15px;line-height:1.55;letter-spacing:.015em}
+.viewnav svg{width:1em}
+@media(max-width:490px){
+ .viewlink{gap:6px;padding:7px 11px;font-size:13px}
+ .viewtext{font-size:calc(16px * var(--size))}
+ .viewnav button{font-size:14px;padding:7px 9px}
+}
+@media(max-height:680px){
+ .viewchoice{max-height:calc(100dvh - 157px)}
+ .viewchoice .questions h2{margin:.45em auto;font-size:18px}
+ .viewchoice .questions button:not(.caseclues){padding:.55em .65em}
+ .viewpage .ptop{padding-block:4px}
+ .viewpage .scroll{padding-bottom:14px}
+ .viewart{min-height:76px;padding:9px 14px}
+ .viewart h3{font-size:18px}
+ .viewtext p{line-height:1.7;margin:9px 0}
+ .viewtabs{padding:8px 0}
+ .echoquote,.viewnav{margin-top:11px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .viewchoice{max-height:calc(100dvh - 112px)}
+ .viewchoice .questions h2{font-size:16px}
+ .viewlink{min-height:32px;padding:5px 11px;font-size:13px}
+ .viewchoice .questions button:not(.caseclues){padding:.3em .7em}
+ .viewpage .scroll{padding-inline:4%}
+ .viewart{min-height:58px}
+}
 @media(max-width:600px) and (orientation:portrait){
  .shelf .mast{top:14.8%}
  .shelf .mast h1{font-size:min(10vw,5.4vh)}
