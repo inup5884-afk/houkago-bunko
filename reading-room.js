@@ -61,7 +61,7 @@ function showView(i,side){
     (side?v.last:v.first).split('~').map(t=>'<p>'+t+'</p>').join('')+'</article>';
  const buttons=side?btn('view:'+i+':0',icon('back')+' 前へ')+btn('close','選択に戻る','primary'):
    btn('close','選択に戻る')+btn('view:'+i+':1',v.action+' '+icon('next'),'primary');
- pop('もうひとつの視点',tabs+heading+text+'<nav class="actions viewnav">'+buttons+'</nav>','viewpage'+(side?' secondpage':''))
+ pop('もうひとつの視点',tabs+heading+text+'<nav class="actions viewnav">'+buttons+'</nav>','viewpage'+(side?' secondpage':''));readingActivity.page('view:'+viewKey(i)+':'+side)
 }
 function choiceRow(a,i,id){
  const used=log.visited.includes(id+'-'+a.to);

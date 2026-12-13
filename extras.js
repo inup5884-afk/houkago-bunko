@@ -189,6 +189,7 @@ const extras=(()=>{
    const ans=s.choices[choice],pages=compareState?[compareState.prompt]:ans?ans[3].split('~'):s.pages;
    if(!pages[p])return;
    const last=p===pages.length-1,end=!!ans&&last,ask=last&&!ans;
+   if(end)readingActivity.event(ans[4]?'incomplete':'clear',ans[2]);
    const waiting=ask&&key==='quiet';
    session={key,choice,p,waiting,left:12,compareState};
    const controls=[];
@@ -216,6 +217,8 @@ const extras=(()=>{
      (ask&&!compareState?'<h4>'+s.ask+'</h4>':'')+(waiting?waitLine():'')+
      (end?'<small>この短編の結末　'+found(key).length+' / '+s.choices.length+'</small>':'')+'</article>';
    pop('巻末の寄り道',content+'<div class="actions sideactions">'+controls.join('')+'</div>','sideread'+(waiting?' timed':'')+(end?' sideend':''));
+   panel.dataset.volume=s.v;
+   if(!end){activitySync();readingActivity.page('side:'+key+':'+choice+':'+p)}
    if(ask&&!compareState)pen.still(panel.querySelector('.sidebody'),s);
    if(waiting){panel.querySelector('.scroll').addEventListener('scroll',tick);tick()}
  }
@@ -224,6 +227,7 @@ const extras=(()=>{
    const {key,compareState}=session,s=sideStories[key];
    if(!s.choices[i]||compareState&&!compareState.options.includes(i))return;
    if(!compareState&&session.p!==s.pages.length-1)return;
+   readingActivity.event('choice',s.choices[i][1]);
    (record(vol(s.v)).bonusPicks??={})[key]=i;persist();
    show(key,i)
  }

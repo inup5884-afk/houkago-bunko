@@ -37,11 +37,14 @@ const wordBook=(()=>{
  function page(){
    if(mode!=='read')return;
    const rows=onPage(here());if(!rows.length)return;
+   studyVolume=book?library.indexOf(book)+1:0;
    pop('このページのことば',rows.map(lesson).join('')+
-     '<div class="actions">'+btn('close','本文に戻る','primary')+link('page')+'</div>','wordview')
+     '<div class="actions">'+btn('close','本文に戻る','primary')+link('page')+'</div>','wordview');
+   for(const w of rows)readingActivity.event('word',w.word)
  }
- let lastY=0;
+ let lastY=0,studyVolume=0;
  function list(src,restore=false){
+   studyVolume=src==='results'?0:(book?library.indexOf(book)+1:0);
    const words=learned();
    const back=src==='page'?'vocab':src==='menu'?'menu':'results';
    const label=src==='page'?'本文のことば':src==='menu'?'メニュー':'結果';
@@ -56,7 +59,8 @@ const wordBook=(()=>{
  function term(i,src){
    const w=wordList[i];if(!learned().includes(w))return;
    lastY=panel.querySelector('.scroll').scrollTop;
-   pop('ことば帳',lesson(w)+backTo(src),'wordview')
+   pop('ことば帳',lesson(w)+backTo(src),'wordview');
+   readingActivity.event('word',w.word)
  }
  function mix(items){
    const a=items.slice();
@@ -66,6 +70,7 @@ const wordBook=(()=>{
  let session=null;
  function start(src){
    const pool=learned();if(!pool.length)return;
+   studyVolume=src==='results'?0:(book?library.indexOf(book)+1:0);
    lastY=0;
    session={src,pool,questions:mix(pool).slice(0,3),at:0,correct:0};
    ask()
@@ -85,6 +90,7 @@ const wordBook=(()=>{
  function answer(i){
    if(!session?.options?.includes(wordList[i]))return;
    const {src,questions,at}=session,w=questions[at],ok=w.i===i;
+   readingActivity.event(ok?'right':'wrong',w.word);
    session.options=null;
    if(ok)session.correct++;
    session.at++;
@@ -104,5 +110,5 @@ const wordBook=(()=>{
    }
    return true
  }
- return {onPage,learned,cue,link,action}
+ return {onPage,learned,cue,link,action,activityVolume:()=>studyVolume}
 })();

@@ -1,0 +1,21 @@
+.preferences .actions .familybtn{border-color:#a7ded877;color:#c7e7e3}
+.tools .version.sharing{color:#b9eee5;letter-spacing:0;font:13px var(--sans);border:1px solid #a3ced65c;border-radius:14px;background:#101a33d1;min-height:35px;padding:4px 8px}
+.family .scroll{font:15px/1.8 var(--sans);padding:18px 6% 26px}
+.family .ptop h2{font-size:clamp(15px,4vw,18px)}
+.family .scroll h3{font:17px/1.7 var(--min);color:var(--gold);margin-top:21px}
+.family .scroll p{margin:8px 0 14px}
+.family .timeintro{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c0eae2;flex-wrap:wrap}
+.family .timeintro button{font-size:14px}
+.family .pairbox{border:1px solid #ffdaaa59;background:#12162b;border-radius:11px;padding:15px}
+.family .pairbox h3{margin:0}
+.family label{display:block;color:#e6e4ea;font-size:14px;line-height:1.8}
+.family #family-code{display:block;margin:4px 0 14px;width:100%;border:1px solid #988f96;min-height:49px;background:#26283f;text-align:center;border-radius:6px;color:white;letter-spacing:.07em;font:bold clamp(16px,5vw,20px) monospace;text-transform:uppercase;user-select:text}
+.family #family-code::placeholder{color:#b2b0c1;font-weight:400}
+.family .consent{display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:8px 0 14px}
+.family #share-agree{accent-color:#b1ede1;flex:none;width:20px;height:20px;margin:3px 0}
+.family .parent-site{display:flex;align-items:center;min-height:44px;color:#ffdeb2;text-decoration:underline;text-underline-offset:4px}
+.family .scroll .pair-message,.family .family-status{color:#bde8e5;font-size:14px}
+.family .family-error{color:#ffb4aa}
+.family .pair-message:empty{display:none}
+.family .timehelp{color:#d3d4e0;font-size:14px}
+@media(max-width:380px){.tools .version.sharing{padding:2px 4px;font-size:11px}.family .ptop{padding-inline:4%}.family .pairbox{padding:11px}}
