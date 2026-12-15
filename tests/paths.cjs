@@ -48,7 +48,7 @@ const pages=Object.values(nodes).flatMap(n=>n.pages);
 assert(library.every(b=>nodes[b.start].pages.filter(p=>p.added).length>=3));
 assert.equal(pages.filter(p=>p.added).length,110);
 assert.equal(pages.filter(p=>!p.interlude).length,3064);
-assert.equal(pages.length,4635);
+assert.equal(pages.length,4807);
 for(const [i,b] of library.entries()){
   assert(b.list.some(id=>ends[id].kind==='true'),b.id+' missing true ending');
   if(i<3)continue;
@@ -160,15 +160,19 @@ for(const b of [...library,...nights]){
 assert.equal(revisited.size,17);
 assert.equal(revisited.size,returnsByEdge.size);
 assert.equal(routes,2116);
-assert.equal(actualText.size,3573);
+assert.equal(actualText.size,3745);
 assert.equal(originals.size,180);
 assert.deepEqual(originals,new Set(pictureAlbum.total));
 assert.equal(Object.keys(pictureNames).length,70);
 assert(Object.keys(pictureNames).every(k=>originals.has(k)));
 console.log(routes,'routes,',revisited.size,'continuations,',originals.size,'story illustrations')
 
-assert.equal(vocab.size,100);
-assert.equal(new Set(wordList.map(w=>w.word)).size,100);
+const additions=pages.filter(p=>p.uid?.includes(':reading:'));
+assert.equal(additions.length,172);
+assert.equal(new Set(additions.map(p=>p.uid)).size,additions.length);
+assert.equal(new Set(wordList.map(w=>w.kana)).size,wordList.length);
+assert.equal(vocab.size,200);
+assert.equal(new Set(wordList.map(w=>w.word)).size,200);
 for(const w of wordList)assert(w.kana&&w.meaning&&w.example.includes(w.form),w.word);
 for(const p of pages)if(p.line.includes('一文字')&&!/一文(?!字)/.test(p.line)){
   assert(!wordBook.onPage(p).some(w=>w.word==='一文'))

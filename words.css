@@ -16,15 +16,28 @@
 .lesson h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 13px;font-weight:500;letter-spacing:.07em;color:#ffe0ae}
 .lesson h3 small,.wordrow small{font:14px/1.7 var(--sans);color:#c8e7e5;letter-spacing:.06em}
 .lesson blockquote{margin:12px 0;padding:12px 16px;background:#0c142f8c;border-left:2px solid #99c7c6;line-height:1.9;border-radius:0 6px 6px 0}
-.lesson strong{font-weight:500;color:#ffda9f;border-bottom:1px dotted}
+.lesson strong{display:inline-block;max-width:100%;font-weight:500;color:#ffda9f;border-bottom:1px dotted}
 .wordview .scroll p.usagenote{font:14px/1.85 var(--sans);color:#d7d6e8}
 .wordrow{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 20px;align-items:center;gap:8px;min-height:50px;text-align:left;border-top:1px solid #9b98ab54;padding-block:9px}
 .wordrow b{font-weight:500;font-size:16px}
 .wordrow small{font-size:13px}
 .wordrow svg{width:16px;color:var(--gold)}
-.trywords{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;width:100%;min-height:48px;color:#112135;background:#c8e7e5;border-radius:6px;margin:14px 0 20px;font:15px/1.6 var(--sans)}
+.trywords,.trykana{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;width:100%;min-height:48px;color:#112135;background:#c8e7e5;border-radius:6px;margin:14px 0 20px;font:15px/1.6 var(--sans)}
 @media(max-height:540px) and (orientation:landscape){
  .readtools{bottom:-4px;gap:1px}
  .wordcue{font-size:12px;min-height:25px;padding:4px}
 }
 @media(max-width:360px){.readtools{gap:1px}.wordcue{padding-inline:4px}}
+
+.inline-term{cursor:pointer;touch-action:manipulation;padding:.16em 0;text-decoration:underline dotted #9edbd9;text-decoration-thickness:1.5px;text-underline-offset:.27em;text-decoration-skip-ink:none;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.inline-term:focus-visible,.inline-term:active{background:#77d5ce33;outline:1px solid #a9efea}
+@media(hover:hover){.inline-term:hover{background:#77d5ce24;text-decoration-style:solid}}
+.inline-term[inert]{text-decoration:none;pointer-events:none}
+.quickword .lesson h3{font-size:1.45em;line-height:1.55}
+.quickword .lesson h3 small{font-size:.74em}
+.quickword .baseword{color:#c2dadf;font:14px/1.85 var(--sans);margin-top:.2em}
+.quickword .lesson>p{line-height:1.9}
+.quickword .lesson .usagenote{margin:12px 0}
+
+.trywords:has(+.trykana){margin-bottom:9px}
+.trykana{margin-top:0;background:#f5dcb3}

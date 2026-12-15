@@ -98,7 +98,8 @@ with sync_playwright() as pw:
           if(!end)throw Error('Not available '+[...remaining].join(','));
           const path=route(book.start,end);
           remaining.delete(end);
-          for(let j=0;j<130&&mode!=='ending';j++){
+          const limit=path.reduce((sum,_,j)=>sum+routeScene(path,j).pages.length+1,0);
+          for(let j=0;j<limit&&mode!=='ending';j++){
             if(mode==='question'){
               const n=currentNode(),to=path[path.indexOf(n.id)+1];
               tap('pick:'+available(n).findIndex(a=>a.to===to))

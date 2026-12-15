@@ -151,18 +151,20 @@ function writeLine(p){
    row.className='story-row';
    el.append(row);
    if(index+1<rows.length)el.append('\n');
-   for(const run of pen.pieces(text,items)){
-     run.el=pen.mount(row,run);run.row=index;runs.push(run)
+   for(const run of wordBook.typeset(row,text,items)){
+     run.row=index;runs.push(run)
    }
  });
  complete=()=>{
    clearTimeout(typing);
    for(const run of runs)run.el.textContent=run.text;
    for(const run of runs)if(run.key)pen.tint(section,run.key);
+   for(const link of el.querySelectorAll('.inline-term'))link.inert=false;
    el.setAttribute('aria-busy','false');complete=null;
    $('#turn')?.classList.add('ready');runAuto()
  };
  if(!runs.length||opts.instant||matchMedia('(prefers-reduced-motion: reduce)').matches){finishText();return}
+ for(const link of el.querySelectorAll('.inline-term'))link.inert=true;
  for(const run of runs){
    run.shown=document.createTextNode('');
    run.rest=document.createElement('span');
@@ -171,7 +173,8 @@ function writeLine(p){
  }
  let i=0;
  function type(){
-   const {shown,rest,key,row}=runs[i];
+   const {shown,rest,key,row,el:part}=runs[i];
+   if(!shown.length&&part.parentNode.inert)part.parentNode.inert=false;
    if(!shown.length)pen.tint(section,key);
    const c=String.fromCodePoint(rest.textContent.codePointAt(0));
    shown.appendData(c);rest.textContent=rest.textContent.slice(c.length);
@@ -179,7 +182,7 @@ function writeLine(p){
    if(!rest.textContent){
      if(++i===runs.length){finishText();return}
      if(runs[i].row!==row)wait=Math.max(wait,89);
-     wait+=pen.pause(runs[i].key)
+     if(runs[i].key!==key||runs[i].row!==row)wait+=pen.pause(runs[i].key)
    }
    typing=setTimeout(type,wait)
  }
@@ -260,7 +263,7 @@ function historyPage(){
    if(hidden)body+=entry('13 / 12',hidden)
  }
  pop('読み返す',body+extras.history(),'hist');
- panel.querySelectorAll('.entry').forEach((el,i)=>pen.still(el,shown[i]));
+ panel.querySelectorAll('.entry').forEach((el,i)=>wordBook.historyEntry(el,shown[i]));
  $('.scroll').scrollTop=$('.scroll').scrollHeight
 }
 
@@ -330,7 +333,7 @@ document.addEventListener('fullscreenchange',()=>{
  if(label)label.textContent=screenLabel()
 });
 function help(){
- pop('遊び方','<h4>表紙を選んで、物語を開こう。</h4><p>途中で閉じても、本棚の「つづきから」で最後のページへ戻れます。右上のしおりを押すと、読み返したい場所を別に１か所残せます。</p><p>本棚の「結果を見る」で、第1〜28巻のクリア率と次の目標を確認できます。「すべての結末」を押すと、隠し巻、夜の章、未完や別視点の記録も開きます。各巻の達成率は本編の「完」で計算します。同じ結末は一度だけ数えます。</p><p>隣り合う二冊で「完」を見つけると、前の巻の「巻末の寄り道」に短編が届きます。表紙の封筒が目印です。「結果を見る」で寄り道の記録と、選び方からわかる性格診断も読めます。</p><p>二周目は挿絵の小さな変化や、履歴に灯る光にも注目。第1巻の最初のページや、第3巻の選択画面の「証言」にも、別の物語が隠れています。</p><p>本棚は左右の矢印やスワイプで移動できます。本文を押すと次のページへ。文字が出ている間に押すと全文を表示します。選択肢が出たら、好きな行動を選んでください。</p><p>選択肢は2〜4つ。誰に会ったか、何を手に入れたか、どの結末を見たかで変わります。「未完 / BAD END」でも結末は記録されます。直前の選択からやり直せます。「完 / CLEAR」で、次の巻と、この巻の新しい選択肢が開きます。すべての結末を集める必要はありません。</p><p>一度「完」にたどり着いたら、最初の分岐で「もうひとつの視点」を開いてみてください。名前が二つ出たら、切り替えて読み比べられます。第3巻は証言を突き合わせた先にも別の視点が隠れています。</p><p>名前の横の波形を押すと、そのページの音をもう一度聞けます。前のページの音は「履歴」からどうぞ。夜の章では、二つの波形を見比べて、音の数や間隔も確かめてみてください。設定では音楽と効果音を別々に調節できます。怖い演出が苦手なときは「怖い音」をオフにしてください。音を消しても、文章だけで謎を解けます。</p><p>第2巻からは本編の「完」で、その巻だけの「夜の章」も開きます。怪談や推理が好きなときにどうぞ。記録としおりは本編とは別々です。</p><p>各巻の「完」が25％増えるごとに、人物メモ、秘密の日記、挿絵、後日談が順番に開きます。第1〜28巻で本編の「完」をすべて集めると、最後の棚にもう一冊、特別な物語が現れます。</p><p>各巻の「分岐」から、読んだ選択肢へ戻れます。「既読」は次の未読ページか選択肢まで進みます。記録は本ごとにこのブラウザに自動保存されます。</p><small>キーボード　Enter で次へ、← で前へ、数字か A〜D で選択、Esc でメニュー。音は操作後に流れます。</small>')}
+ pop('遊び方','<h4>表紙を選んで、物語を開こう。</h4><p>途中で閉じても、本棚の「つづきから」で最後のページへ戻れます。右上のしおりを押すと、読み返したい場所を別に１か所残せます。</p><p>本棚の「結果を見る」で、第1〜28巻のクリア率と次の目標を確認できます。「すべての結末」を押すと、隠し巻、夜の章、未完や別視点の記録も開きます。各巻の達成率は本編の「完」で計算します。同じ結末は一度だけ数えます。</p><p>隣り合う二冊で「完」を見つけると、前の巻の「巻末の寄り道」に短編が届きます。表紙の封筒が目印です。「結果を見る」で寄り道の記録と、選び方からわかる性格診断も読めます。</p><p>二周目は挿絵の小さな変化や、履歴に灯る光にも注目。第1巻の最初のページや、第3巻の選択画面の「証言」にも、別の物語が隠れています。</p><p>本棚は左右の矢印やスワイプで移動できます。点線の言葉を押すと読み方・意味・例文を確認できます。下の「ことば」でそのページの語句をまとめて読めます。ほかの場所を押すと次のページへ。文字が出ている間に押すと全文を表示します。選択肢が出たら、好きな行動を選んでください。</p><p>選択肢は2〜4つ。誰に会ったか、何を手に入れたか、どの結末を見たかで変わります。「未完 / BAD END」でも結末は記録されます。直前の選択からやり直せます。「完 / CLEAR」で、次の巻と、この巻の新しい選択肢が開きます。すべての結末を集める必要はありません。</p><p>一度「完」にたどり着いたら、最初の分岐で「もうひとつの視点」を開いてみてください。名前が二つ出たら、切り替えて読み比べられます。第3巻は証言を突き合わせた先にも別の視点が隠れています。</p><p>名前の横の波形を押すと、そのページの音をもう一度聞けます。前のページの音は「履歴」からどうぞ。夜の章では、二つの波形を見比べて、音の数や間隔も確かめてみてください。設定では音楽と効果音を別々に調節できます。怖い演出が苦手なときは「怖い音」をオフにしてください。音を消しても、文章だけで謎を解けます。</p><p>第2巻からは本編の「完」で、その巻だけの「夜の章」も開きます。怪談や推理が好きなときにどうぞ。記録としおりは本編とは別々です。</p><p>各巻の「完」が25％増えるごとに、人物メモ、秘密の日記、挿絵、後日談が順番に開きます。第1〜28巻で本編の「完」をすべて集めると、最後の棚にもう一冊、特別な物語が現れます。</p><p>各巻の「分岐」から、読んだ選択肢へ戻れます。「既読」は次の未読ページか選択肢まで進みます。記録は本ごとにこのブラウザに自動保存されます。</p><small>キーボード　Enter で次へ、← で前へ、数字か A〜D で選択、Esc でメニュー。音は操作後に流れます。</small>')}
 function act(raw){
  if(!window.libraryReady)return;
  if(raw==='retrySave'){if(store.write())toast('読書記録を保存しました');return}
@@ -367,6 +370,10 @@ document.addEventListener('click',e=>{if(!window.libraryReady)return;let b=e.tar
 document.addEventListener('input',changeVolume);
 window.addEventListener('resize',bookArt.align);
 document.addEventListener('keydown',e=>{
+ const term=e.target.closest?.('.inline-term');
+ if(term&&['Enter',' '].includes(e.key)){
+   e.preventDefault();if(!e.repeat)term.click();return
+ }
  if(!window.libraryReady||panel.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='Escape'&&['read','question'].includes(mode)){act('menu');return}
  if(mode==='shelf'&&['ArrowLeft','ArrowRight'].includes(e.key)){if(library.length>step())act(e.key==='ArrowLeft'?'prev':'next');return}
@@ -383,9 +390,9 @@ function launch(){
  const ids=['sakura','sea','voices',...Array.from({length:25},(_,i)=>'v'+(i+4)),'lastreader'];
  if(window.loadingTrouble||books.length!==ids.length||books.some((b,i)=>b.id!==ids[i]||!nodes[b.start]||
     !links[i+1]||i>0&&!nodes[b.night?.start]||b.list.some(x=>!ends[x]))||
-    wordList.length!==100||Object.keys(pictureNames).length!==70||pictureAlbum.total.length!==180||returnsByEdge.size!==17||
+    wordList.length!==200||Object.keys(pictureNames).length!==70||pictureAlbum.total.length!==180||returnsByEdge.size!==17||
     Object.keys(ends).length!==441||Object.keys(sideStories).length!==45||
-    Object.keys(nodes).length!==1258||Object.values(nodes).reduce((sum,n)=>sum+n.pages.length,0)!==4635||
+    Object.keys(nodes).length!==1258||Object.values(nodes).reduce((sum,n)=>sum+n.pages.length,0)!==4807||
     Object.values(nodes).some(n=>!n.pages.length||n.next.a&&!signals[n.id]))return;
  store.read();revealLastBook();
  const lastRead=library.findIndex(b=>b.id===db.last);

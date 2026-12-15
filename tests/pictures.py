@@ -73,8 +73,13 @@ with sync_playwright() as pw:
     assert not p.locator('.platefoot').is_visible()
     cdp=ctx.new_cdp_session(p)
     for kind,x in [('touchStart',300),('touchMove',200),('touchMove',100),('touchEnd',0)]:
+        # Space out the movement like a real finger instead of a zero-time fling.
+        p.wait_for_timeout(65)
         cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[dict(x=x,y=420)] if x else []})
     assert p.locator('.artfull img').get_attribute('alt')=='机の脚の下'
+    # Let Chromium finish the swipe gesture before starting a separate tap.
+    assert not p.locator('.platefoot').is_visible()
+    p.wait_for_timeout(180)
     p.locator('.artfull').tap()
     p.locator('.plateopen').tap()
     assert p.locator('.plate').count()==7
@@ -95,7 +100,7 @@ with sync_playwright() as pw:
     p.reload()
     p.evaluate("act('results')")
     assert '7 / 180' in p.locator('.allprints:not(.wordlink)').inner_text()
-    assert '100 語' in p.locator('.allprints.wordlink').inner_text()
+    assert '200 語' in p.locator('.allprints.wordlink').inner_text()
     p.locator('.allprints:not(.wordlink)').click()
     assert p.locator('.printvolume').count()==1
     p.close()
@@ -120,7 +125,7 @@ with sync_playwright() as pw:
       }
       const one=count();begin(9);selectLabel('v9_study');selectLabel('v9_rest');selectLabel('v9_5');
       return [one,count()]
-    }""")==[[905,42,0,1],[905,53,0,1]]
+    }""")==[[905,45,0,1],[905,56,0,1]]
     assert r.evaluate("""()=>{
       shelf();choose(1);investigate('start');log.finished=[book.night.list[0]];jump(['night2_start'],11);
       advance();const line=here().line;advance();act('history');return panel.textContent.includes(line)
