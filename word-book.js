@@ -59,13 +59,13 @@ const wordBook=(()=>{
    const match=forms.get(form);if(!match)return;
    const {w,kana}=match,inHistory=panel.open&&panel.classList.contains('hist');
    if(inHistory)historyY=panel.querySelector('.scroll').scrollTop;
-   studyVolume=book?library.indexOf(book)+1:0;
+   studyVolume=mode!=='courtyard'&&book?library.indexOf(book)+1:0;
    const back=inHistory?btn('wordHistory',icon('back')+'読み返しに戻る','primary'):btn('close','本文に戻る','primary');
    pop('読み方と意味',lesson(w,form,kana)+'<div class="actions">'+back+'</div>','wordview quickword');
    readingActivity.event('word',w.word)
  }
  const tagged=new WeakMap(),index=new Map();
- for(const n of [...Object.values(nodes),...returnsByEdge.values()]){
+ for(const n of [...Object.values(nodes),...returnsByEdge.values(),...schoolTales.scenes]){
    n.pages.forEach((p,j)=>{
      if(!tagged.has(p)){
        const list=[...new Set(Array.from(p.line.matchAll(pattern),m=>forms.get(m[0]).w))];
@@ -104,17 +104,17 @@ const wordBook=(()=>{
  function page(){
    if(mode!=='read')return;
    const rows=onPage(here());if(!rows.length)return;
-   studyVolume=book?library.indexOf(book)+1:0;
+   studyVolume=mode!=='courtyard'&&book?library.indexOf(book)+1:0;
    pop('このページのことば',rows.map(w=>lesson(w)).join('')+
      '<div class="actions">'+btn('close','本文に戻る','primary')+link('page')+'</div>','wordview');
    for(const w of rows)readingActivity.event('word',w.word)
  }
  let lastY=0,studyVolume=0;
  function list(src,restore=false){
-   studyVolume=src==='results'?0:(book?library.indexOf(book)+1:0);
+   studyVolume=src==='results'||src==='court'?0:(book?library.indexOf(book)+1:0);
    const words=learned(),readable=words.filter(hasKanji).length;
-   const back=src==='page'?'vocab':src==='menu'?'menu':'results';
-   const label=src==='page'?'本文のことば':src==='menu'?'メニュー':'結果';
+   const back=src==='court'?'court:menu':src==='page'?'vocab':src==='menu'?'menu':'results';
+   const label=src==='court'?'番外編':src==='page'?'本文のことば':src==='menu'?'メニュー':'結果';
    pop('ことば帳','<div class="platehead">'+btn(back,icon('back')+label,'slim')+'<span>'+words.length+' / '+wordList.length+' 語</span></div>'+
      (words.length?'<p>本文の点線をタップすると、その言葉の読み方と意味がわかります。読んだ言葉は五十音順でここに集まります。</p>'+
        btn('practice:'+src,'意味から選ぶ　'+Math.min(words.length,3)+'問に挑戦'+icon('next'),'trywords')+
@@ -138,7 +138,7 @@ const wordBook=(()=>{
  let session=null;
  function start(src,reading=false){
    const pool=reading?learned().filter(hasKanji):learned();if(!pool.length)return;
-   studyVolume=src==='results'?0:(book?library.indexOf(book)+1:0);
+   studyVolume=src==='results'||src==='court'?0:(book?library.indexOf(book)+1:0);
    lastY=0;
    session={src,pool,reading,questions:mix(pool).slice(0,3),at:0,correct:0};
    ask()
@@ -176,7 +176,7 @@ const wordBook=(()=>{
  function action(a,v,d){
    switch(a){
      case 'gloss':gloss(v);break;
-     case 'wordHistory':historyPage();panel.querySelector('.scroll').scrollTop=historyY;break;
+     case 'wordHistory':if(mode==='courtyard')courtyard.history();else historyPage();panel.querySelector('.scroll').scrollTop=historyY;break;
      case 'vocab':page();break;
      case 'words':list(v,d==='back');break;
      case 'term':term(+v,d);break;

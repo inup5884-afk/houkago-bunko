@@ -100,7 +100,7 @@ with sync_playwright() as pw:
     p.reload()
     p.evaluate("act('results')")
     assert '7 / 180' in p.locator('.allprints:not(.wordlink)').inner_text()
-    assert '200 語' in p.locator('.allprints.wordlink').inner_text()
+    assert '228 語' in p.locator('.allprints.wordlink').inner_text()
     p.locator('.allprints:not(.wordlink)').click()
     assert p.locator('.printvolume').count()==1
     p.close()

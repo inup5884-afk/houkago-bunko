@@ -1,13 +1,16 @@
-const release='1.8.0';
+const release='1.9.0';
 function versionButton(source='shelf'){
  return btn('release:'+source,'Ver. '+release,'version','aria-label="バージョン '+release+' と更新内容"')
 }
 function releaseNotes(from){
  pop('放課後文庫　Ver. '+release,
-  '<article class="edition"><small>2026年12月15日　更新</small><h3>物語の中で、ひとことを引く</h3>'+
+  '<article class="edition"><small>番外編　全七冊</small><h3>セレナとソルとベル</h3>'+
+  '<p>雨の日の図書室、時計塔の五分間、パン屋のかご。好きな主人公から読み始めてね。六つの手がかりを集めたら、温室の扉が開きます。</p>'+
+  '<p>新しい挿絵16場面と、全部で35種類の結末を用意しました。本編のしおりやクリア率はそのままです。</p>'+
+  '<details><summary>Ver. 1.8.0　物語の中で、ひとことを引く</summary>'+
   '<p>本文と「読み返す」で、点線のある言葉をタップしてみてね。読み方と意味、使い方がわかります。「見抜いた」なら、辞書で引くときの「見抜く」も一緒に出ます。</p>'+
   '<p>全巻にわたって、本編と夜の章に計172ページを追加しました。ことば帳も200語に。読んだ言葉で、読み方の問題にも挑戦できます。</p>'+
-  '<details><summary>Ver. 1.7.0　読書の記録と保護者連携</summary>'+
+  '</details><details><summary>Ver. 1.7.0　読書の記録と保護者連携</summary>'+
   '<p>読書時間や選んだ道、ことばの復習をこの端末に記録します。設定で計測を休止できます。保護者と連携すると、端末の記録を保護者の読書ノートに届けます。共有前に一緒に内容を確認してください。</p>'+
   '</details><details><summary>Ver. 1.6.0　物語の中の一枚</summary>'+
   '<p>新しい挿絵が70枚、全巻に加わりました。本文の「挿絵」から原画を開いて、絵をタップすると文字が消えます。左右にスワイプして見比べてみてね。</p>'+

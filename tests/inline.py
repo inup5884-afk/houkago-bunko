@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     # Exercise every spelling in real story pages, including repeat visits.
     counts=p.evaluate("""()=>{
       const entries=new Map(),cell=document.createElement('p');
-      for(const n of [...Object.values(nodes),...returnsByEdge.values()]){
+      for(const n of [...Object.values(nodes),...returnsByEdge.values(),...schoolTales.scenes]){
         for(const page of n.pages){
           cell.replaceChildren();
           wordBook.typeset(cell,page.line,pen.score(page));
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
       }
       return [found.size,entries.size]
     }""")
-    assert counts[0]==200,counts
+    assert counts[0]==228,counts
     assert not failures, failures
     print('PASS touch, keyboard, auto pause, history, quiz, reload,',counts[0],'entries,',counts[1],'forms')
     browser.close()

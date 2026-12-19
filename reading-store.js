@@ -95,6 +95,7 @@ function readingStore(key,db){
        while(r.routes[k]&&!equal(r.routes[k],path))k=stem+'~'+(++j);
        r.routes[k]=path
      }
+     if(other.extraSave&&equal(r.extraSave,prev.extraSave))r.extraSave=other.extraSave;
      if(other.mark&&equal(r.mark,prev.mark))r.mark=other.mark;
      if(other.save&&!(moved&&r===log)&&equal(r.save,prev.save))r.save=other.save
    }

@@ -1,6 +1,6 @@
 const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
 const source=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['reader.js','sound.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
-const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,wordList,wordBook}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,wordList,wordBook})');
+const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,schoolTales,wordList,wordBook}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,schoolTales,wordList,wordBook})');
 const used=new Set(),got=new Set();
 assert.equal(keepsakes.length,library.length);
 for(const [i,b] of library.entries()){
@@ -171,8 +171,34 @@ const additions=pages.filter(p=>p.uid?.includes(':reading:'));
 assert.equal(additions.length,172);
 assert.equal(new Set(additions.map(p=>p.uid)).size,additions.length);
 assert.equal(new Set(wordList.map(w=>w.kana)).size,wordList.length);
-assert.equal(vocab.size,200);
-assert.equal(new Set(wordList.map(w=>w.word)).size,200);
+assert(wordList.slice(0,200).every(w=>vocab.has(w)));
+const extras=schoolTales.scenes.flatMap(n=>n.pages);
+assert.equal(extras.length,252);
+assert.equal(new Set(extras.map(p=>p.uid)).size,extras.length);
+assert.equal(schoolTales.list.length,7);
+assert.equal(new Set(schoolTales.scenes.map(n=>n.art)).size,16);
+for(const b of schoolTales.list){
+  assert.equal(b.endings.length,5);
+  const used=new Set();
+  function walk(key){
+    const n=b.parts[key];
+    assert(n&&n.pages.length,key);
+    if(used.has(key))return;
+    used.add(key);
+    if(n.kind)return;
+    assert(n.choices.length>=2&&n.choices.length<=4);
+    for(const [,dest] of n.choices)walk(dest)
+  }
+  walk('start');
+  assert.equal(used.size,Object.keys(b.parts).length)
+}
+for(const p of extras){
+  assert(schoolTales.artNames[p.art]);
+  if(p.sfx)assert(bank.bank[p.sfx],p.sfx);
+  for(const w of wordBook.onPage(p))vocab.add(w)
+}
+assert.equal(vocab.size,228);
+assert.equal(new Set(wordList.map(w=>w.word)).size,228);
 for(const w of wordList)assert(w.kana&&w.meaning&&w.example.includes(w.form),w.word);
 for(const p of pages)if(p.line.includes('一文字')&&!/一文(?!字)/.test(p.line)){
   assert(!wordBook.onPage(p).some(w=>w.word==='一文'))
