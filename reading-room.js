@@ -30,8 +30,8 @@ function shelfIntro(){
  const label='第'+pad(i+1)+'巻'+(night?'　夜の章':'');
  return btn('resumeLast',icon(night?'moon':'mark')+'<span>'+label+'</span>つづきから'+icon('next'),'resume','aria-label="'+label+'　'+b.title+'のつづきから"')
 }
-function shelfPosition(){
- const size=Math.ceil(library.length/step()),current=Math.floor(pos/step());
+function shelfPosition(start,total,capacity){
+ const size=Math.ceil(total/capacity),current=Math.floor(start/capacity);
  return '<div class="shelfposition" aria-live="polite" aria-label="全'+size+'棚の'+(current+1)+'棚目">'+
    pad(current+1)+'<span>'+Array.from({length:size},(_,i)=>'<i'+(i===current?' class="active"':'')+'></i>').join('')+'</span>'+pad(size)+'</div>'
 }

@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     p.goto(url)
     assert not p.locator('[data-do=resumeLast]').count()
     tap('next')
-    assert p.locator('.shelfposition .active').evaluate('e=>e.previousElementSibling!==null')
+    assert p.locator('.mainline .shelfposition .active').evaluate('e=>e.previousElementSibling!==null')
     tap('prev')
     tap('index')
     shot('index')

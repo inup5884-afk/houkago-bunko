@@ -59,7 +59,7 @@ const wordBook=(()=>{
    const match=forms.get(form);if(!match)return;
    const {w,kana}=match,inHistory=panel.open&&panel.classList.contains('hist');
    if(inHistory)historyY=panel.querySelector('.scroll').scrollTop;
-   studyVolume=mode!=='courtyard'&&book?library.indexOf(book)+1:0;
+   studyVolume=mode!=='courtyard'&&mode!=='manga'&&book?library.indexOf(book)+1:0;
    const back=inHistory?btn('wordHistory',icon('back')+'読み返しに戻る','primary'):btn('close','本文に戻る','primary');
    pop('読み方と意味',lesson(w,form,kana)+'<div class="actions">'+back+'</div>','wordview quickword');
    readingActivity.event('word',w.word)

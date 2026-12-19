@@ -54,7 +54,46 @@ const courtyard=(()=>{
  }
  const lock=i=>i===6?'手がかりをあと'+(6-list.slice(0,6).filter(b=>done(b.number)).length)+'つ集める':labels[i-1]+' の「完」で開く';
  const tone=i=>' t'+Math.floor(i/2);
+ let focus=0,fromHome=false;
+ const homeCount=list.length+1; // The standalone comic has its own endings and bookmark.
+ function homeSize(){
+   if(innerHeight<=540&&innerWidth>innerHeight)return innerWidth>810?3:2;
+   return innerWidth>=1120?homeCount:innerWidth>=760?4:innerWidth>=601?3:2
+ }
+ function homeIndex(){
+   return list.map((b,i)=>{
+     const progress=!opened(i)?icon('lock'):done(i)?'完 '+Math.floor(count(i)*100/3)+'%':hasResume(i)?'読書中':'未読';
+     return action('book:'+i,'<small>'+pad(i+1)+'</small>'+picture(covers[i])+'<b>'+b.title+'</b><small>'+progress+'</small>',
+       'indexrow'+(opened(i)?'':' sealed'),'aria-label="'+title(i)+'"')
+   }).join('')
+ }
+ function homeCover(i){
+   const b=list[i],free=opened(i),reading=hasResume(i);
+   const heading=['窓に書いた<br>招待状','三歩目の<br>休符','五分遅れの<br>名探偵','さよならの<br>Ｂ面','パンかごの<br>大冒険','鈴の<br>鳴らない夜','三つ目の<br>ノック'][i];
+   const mark=free?(reading?'<i class="ribbon"></i>':''):'<span class="lock">'+icon('lock')+' '+lock(i)+'</span>';
+   const status=reading?'つづきから':done(i)?'完 '+count(i)+'/3':rec(i).finished.length?'未完':'番外編　'+pad(i+1);
+   const image='<div class="cover home-special'+tone(i)+'"><span class="print">'+heading+'</span>'+
+     picture(covers[i])+'<span class="edition-name">'+labels[i]+'</span>'+mark+'<span class="ed">'+status+'</span></div>';
+   return action('book:'+i,image,'extra-book'+(free?'':' locked'),'aria-label="番外編　'+title(i)+'　'+(free?status:lock(i))+'"')
+ }
+ function homeTier(){
+   const size=homeSize(),start=Math.floor(focus/size)*size;
+   const row=Array.from({length:Math.min(homeCount-start,size)},(_,j)=>start+j)
+     .map(i=>i===list.length?manga.cover():homeCover(i)).join('');
+   return tier('extras',paw+'番外編',row,start,homeCount,size,'court:previousShelf','court:nextShelf')
+ }
+ function turnShelf(dir){
+   const size=homeSize(),pages=Math.ceil(homeCount/size);
+   focus=((Math.floor(focus/size)+dir+pages)%pages)*size;
+   paintShelf()
+ }
+ function leaveBook(){
+   if(!fromHome)return shelfPage(true);
+   cancel();focus=current.number;view='shelf';current=null;shelf()
+ }
+ const destination=()=>fromHome?'ホームに戻る':'番外編の棚へ';
  function shelfPage(restore=false){
+   fromHome=false;
    prepare();view='shelf';current=null;score('spring');readingActivity.newVisit();activitySync();
    document.title='セレナとソルとベル｜放課後文庫・番外編';
    const books=list.map((b,i)=>{
@@ -68,7 +107,7 @@ const courtyard=(()=>{
      '<header class="court-bar">'+btn('home',icon('back')+'本編の棚')+'<div>'+action('results',icon('stats')+'記録　'+cleared()+' / 7')+soundButton()+'</div></header>'+
      '<div class="court-title"><small>放 課 後 文 庫　・　番 外 編</small><h1>セレナとソルとベル</h1>'+
      '<p>'+(opened(6)?'六つの手がかりがそろいました。出会い編をどうぞ。':'好きな主人公のⅠから。各冊の「完」で手がかりが集まります。')+'</p></div>'+
-     '<div class="court-grid">'+books+'</div><footer>'+action('notes',icon('book')+'手がかり帳')+action('guide','遊び方')+'</footer></div></div>';
+     '<div class="court-grid">'+books+'</div>'+manga.link('court-comic')+'<footer>'+action('notes',icon('book')+'手がかり帳')+action('guide','遊び方')+'</footer></div></div>';
    $('.court-scroll').scrollTop=restore?scroll:0
  }
  function rememberScroll(){if(view==='shelf'&&$('.court-scroll'))scroll=$('.court-scroll').scrollTop}
@@ -76,13 +115,14 @@ const courtyard=(()=>{
    pop('番外編の遊び方','<p>セレナ、ソル、ベル。それぞれのⅠで一つ「完」を見つけると、同じ主人公のⅡを読めます。六冊をクリアしたら、最後は「出会い編」へ。</p><p>一冊に「完」が三つ、「未完」が二つ。最初の「完」で選択肢が増えます。未完でも、直前の選択からやり直せます。</p><p>点線をタップして言葉の意味を調べたり、挿絵を押して大きく見たりできます。続きは一冊ずつ自動保存します。本編のクリア率としおりはそのままです。</p>','court-popup')
  }
  function bookPage(i){
+   if(mode==='shelf'){fromHome=true;view='shelf';focus=i}
    rememberScroll();
    const b=list[i],free=opened(i),resume=hasResume(i);
    const other=i===6?list.findIndex(v=>!done(v.number)):i-1;
    pop(labels[i],'<div class="court-blurb">'+picture(covers[i])+'<h3>'+b.title+'</h3><small>'+b.when+'</small><p>'+b.about+'</p></div><div class="actions">'+
      (free?(resume?action('resume:'+i,'つづきから','primary'):'')+
      action('start:'+i,'はじめから読む',resume?'':'primary')+action('log:'+i,'結末の記録　'+rec(i).finished.length+' / 5'):
-     '<p>'+lock(i)+'</p>'+action('book:'+other,labels[other]+'を開く','primary'))+btn('close','番外編の棚へ')+'</div>','court-popup')
+     '<p>'+lock(i)+'</p>'+action('book:'+other,labels[other]+'を開く','primary'))+btn('close',destination())+'</div>','court-popup')
  }
  function notes(){
    pop('手がかり帳',list.map((b,i)=>'<article class="court-hint"><small>'+labels[i]+'</small><h3>'+
@@ -144,7 +184,7 @@ const courtyard=(()=>{
    const i=current.number;
    pop(current.title,'<div class="actions">'+btn('close','読書に戻る','primary')+action('notes','手がかり帳')+
      action('log:'+i,'結末の記録')+wordBook.link('court')+action('size',opts.size===1?'文字を大きくする':'文字を標準に戻す')+
-     action('return','番外編の棚へ')+'</div><small>'+store.label()+'</small>','court-popup')
+     action('return',destination())+'</div><small>'+store.label()+'</small>','court-popup')
  }
  function illustration(){
    const k=node().pages[at]?.art??node().art;
@@ -164,7 +204,7 @@ const courtyard=(()=>{
      '完　'+count(i)+' / 3　・　未完　'+(r.finished.length-count(i))+' / 2';
    return '<div class="court-end"><small>'+({bad:'未完　/　BAD END',true:'完　/　TRUE END',clear:'完　/　CLEAR'})[n.kind]+'</small><h2>'+n.name+'</h2><p>'+message+'</p>'+
      '<div class="court-answers">'+(bad?'':next?action('start:'+next.number,labels[next.number]+'を読む'+icon('next'),'court-main'):'')+
-     action('retry','直前の選択に戻る',bad?'court-main':'')+action('log:'+i,'結末の記録')+action('return','番外編の棚へ')+'</div></div>'
+     action('retry','直前の選択に戻る',bad?'court-main':'')+action('log:'+i,'結末の記録')+action('return',destination())+'</div></div>'
  }
  function paint(){
    if(panel.open)close();
@@ -191,7 +231,7 @@ const courtyard=(()=>{
    const bar=action('back',icon('back')+'前へ','',''+(at===0&&path.length===1?'disabled':''))+action('history',icon('list')+'履歴')+
      (p?action('auto',icon('play')+'自動','court-auto')+action('next',at===n.pages.length-1?(n.kind?'結末へ':'選択へ'):'次へ','court-main'):action('notes',icon('book')+'手がかり'));
    app.innerHTML='<article class="court-reader'+tone(i)+' '+view+'">'+
-     '<header class="court-bar">'+action('return',icon('back')+'番外編')+'<h1><small>'+labels[i]+'</small>'+current.title+'</h1><div>'+soundButton()+action('menu',icon('menu'),'','aria-label="メニュー"')+'</div></header>'+
+     '<header class="court-bar">'+action('return',icon('back')+(fromHome?'ホーム':'番外編'))+'<h1><small>'+labels[i]+'</small>'+current.title+'</h1><div>'+soundButton()+action('menu',icon('menu'),'','aria-label="メニュー"')+'</div></header>'+
      '<div class="court-body"><section class="court-picture">'+action('art',picture(p?.art??n.art),'court-frame','aria-label="挿絵を大きく見る"')+
      '<span class="court-flash" aria-hidden="true">'+(view==='end'?'✧':'✦')+'</span></section><section class="court-page">'+text+'</section></div>'+
      '<footer class="court-nav">'+bar+'</footer></article>';
@@ -205,7 +245,7 @@ const courtyard=(()=>{
    }else accent(view==='choice'?'wave':'cheer')
  }
  function key(e){
-   if(e.key==='Escape'){e.preventDefault();view==='shelf'?shelf():shelfPage(true);return}
+   if(e.key==='Escape'){e.preventDefault();view==='shelf'?shelf():leaveBook();return}
    if(view==='shelf')return;
    if(e.key==='ArrowLeft')previous();
    else if(e.key==='ArrowRight'||(['Enter',' '].includes(e.key)&&e.target.tagName!=='BUTTON')){
@@ -215,11 +255,11 @@ const courtyard=(()=>{
  function act(name,value){
    const i=Number(value);
    if(name!=='auto'&&name!=='next')cancel();
-   const handlers={shelf:()=>shelfPage(),return:()=>shelfPage(true),guide,results,book:()=>bookPage(i),start:()=>begin(i,false),
+   const handlers={shelf:()=>shelfPage(),return:leaveBook,previousShelf:()=>turnShelf(-1),nextShelf:()=>turnShelf(1),guide,results,book:()=>bookPage(i),start:()=>begin(i,false),
      resume:()=>begin(i,true),back:previous,next:advance,pick:()=>pick(i),retry,menu,history,notes,log:()=>logPage(i),art:illustration,
      auto:()=>{playing=!playing;auto()},
      size:()=>{opts.size=opts.size===1?1.16:1;persist();document.documentElement.style.setProperty('--size',opts.size);close()}};
    if(Object.hasOwn(handlers,name))handlers[name]()
  }
- return {act,key,cancel,link,history,active:()=>view==='page'||view==='choice'}
+ return {act,key,cancel,link,history,homeTier,homeIndex,homeSize,homeCount,active:()=>view==='page'||view==='choice'}
 })();

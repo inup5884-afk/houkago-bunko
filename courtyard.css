@@ -15,10 +15,10 @@
  color:var(--pencil);background-color:var(--paper);line-height:1.65;letter-spacing:.03em
 }
 .courtyard{background-image:radial-gradient(#e5cdaa82 .72px,transparent 1px);background-size:15px 15px;font-family:var(--sans)}
-.courtyard .t0{--tint:#f9dedc;--ribbon:#99445b}
-.courtyard .t1{--tint:#dbefea;--ribbon:#256661}
-.courtyard .t2{--tint:#ffeabf;--ribbon:#935520}
-.courtyard .t3{--tint:#eae4fb;--ribbon:#73538f}
+.courtyard .t0,.home-special.t0{--tint:#f9dedc;--ribbon:#99445b}
+.courtyard .t1,.home-special.t1{--tint:#dbefea;--ribbon:#256661}
+.courtyard .t2,.home-special.t2{--tint:#ffeabf;--ribbon:#935520}
+.courtyard .t3,.home-special.t3{--tint:#eae4fb;--ribbon:#73538f}
 .courtyard button:focus-visible,.court-popup button:focus-visible{outline:3px solid #467c78}
 .courtyard button:active,.court-popup button:active{transform:translateY(1px)}
 .court-scroll{height:100%;overflow:auto;overscroll-behavior:contain}
