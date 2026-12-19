@@ -187,7 +187,7 @@ with sync_playwright() as pw:
     assert p.evaluate("record(starComic).finished")==star_ends
     shot('tide-true')
     # Enumerate the three scripts independently, then walk each path through the real UI.
-    scripts=p.evaluate("""()=>[ribbonComic,starComic,tideComic].map(({art,scenes,endings})=>{
+    scripts=p.evaluate("""()=>[ribbonComic,starComic,tideComic].map(({art,scenes,endings,id:bookId})=>{
       const all=[],pictures=new Set(),vis=new Set();
       function explore(id,ids){
         if(ids.includes(id))throw Error('cycle '+id);
@@ -204,8 +204,8 @@ with sync_playwright() as pw:
       explore('start',[]);
       const last=Object.values(endings).map(e=>e[3]);
       const n=last.length;
-      if(last.some(k=>!art[k]||pictures.has(k))||new Set(last).size!==n||Object.keys(art).length!==60)throw Error('final art');
-      if(pictures.size!==60-n||vis.size!==Object.keys(scenes).length||new Set(all.map(r=>r[1])).size!==n)throw Error('coverage');
+      if(last.some(k=>!art[k]||pictures.has(k))||new Set(last).size!==n||Object.keys(art).length!==(bookId==='comic-tide'?76:60))throw Error('final art');
+      if(pictures.size!==Object.keys(art).length-n||vis.size!==Object.keys(scenes).length||new Set(all.map(r=>r[1])).size!==n)throw Error('coverage');
       return all
     })""")
     assert list(map(len,scripts))==[58,155,663]
@@ -217,7 +217,7 @@ with sync_playwright() as pw:
         if(img.width<690||img.height<430)throw Error(url)
       };
       for(let i=0;i<urls.length;i+=4)await Promise.all(urls.slice(i,i+4).map(load));
-      return urls.length===180
+      return urls.length===196
     }""")
     for style,paths in zip(['ink','simple','tide'],scripts):
         tap('exit')
@@ -282,5 +282,5 @@ with sync_playwright() as pw:
     tap('exit')
     assert p.locator('.court-grid').is_visible()
     assert not errors,errors[:5]
-    print('PASS',list(map(len,scripts)),'paths, 180 images, 34 endings, 3 sizes, independent saves, stamp gates, glossary, both entrances')
+    print('PASS',list(map(len,scripts)),'paths, 196 images, 34 endings, 3 sizes, independent saves, stamp gates, glossary, both entrances')
     b.close()
