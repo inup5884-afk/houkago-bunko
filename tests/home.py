@@ -61,7 +61,10 @@ with sync_playwright() as pw:
     assert first('.extra-book')=='court:book:4'
     p.keyboard.press('ArrowRight')
     assert first('.extra-book')=='court:book:6' and first('.book')==main
-    p.locator('.extras .manga-book').tap()
+    tap('court:nextShelf')
+    assert p.locator('.extras .manga-book').count()==2
+    p.locator('.extras .manga-book.simple').tap()
+    assert p.locator('[data-do="manga:style:simple"]').get_attribute('aria-pressed')=='true'
     assert p.locator('.comic-intro').is_visible()
     tap('close')
     tap('court:nextShelf')
@@ -69,7 +72,7 @@ with sync_playwright() as pw:
     tap('index')
     tap('jumpExtra')
     assert p.locator('.catalog [data-do^="court:book:"]').count()==7
-    assert p.locator('.catalog [data-do="manga:open"]').count()==1
+    assert p.locator('.catalog [data-do^="manga:open:"]').count()==2
     tap('court:book:4')
     tap('court:start:4')
     p.keyboard.press('Escape')

@@ -97,7 +97,7 @@ function shelf(){
 }
 function tier(kind,title,items,start,total,capacity,prev,next){
  const label=kind==='extras'?'番外編':'本編',more=capacity<total;
- const controls=more?shelfPosition(start,total,capacity):'<small>小説 '+(total-1)+' 冊 ＋ 漫画</small>';
+ const controls=more?shelfPosition(start,total,capacity):'<small>小説 '+(total-manga.styles.length)+' 冊 ＋ 漫画 2 版</small>';
  return '<section class="home-tier '+kind+'" aria-label="'+label+'" style="--slots:'+capacity+'">'+
    '<header><h2>'+title+'</h2>'+controls+'</header>'+
    '<div class="shelf-line">'+(more?round(prev,'back',label+'の前の棚'):'')+
@@ -449,9 +449,10 @@ function launch(){
  readingTime.install();readingActivity.install();activitySync();familySync.install();
  const extraLink=()=>{
    if(location.hash==='#extra'&&mode!=='courtyard')courtyard.act('shelf');
-   if(location.hash==='#manga'&&mode!=='manga'){
+   const comic=location.hash.match(/^#manga(?:-(ink|simple))?$/);
+   if(comic&&mode!=='manga'){
      if(mode!=='shelf')shelf();
-     history.replaceState(null,'',location.href.split('#')[0]);manga.action('open')
+     history.replaceState(null,'',location.href.split('#')[0]);manga.action('open',comic[1])
    }
  };
  window.addEventListener('hashchange',extraLink);extraLink();
