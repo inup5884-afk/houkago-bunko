@@ -18,17 +18,14 @@ with sync_playwright() as pw:
             p.wait_for_timeout(160)
             p.screenshot(path='../../work/edition-'+label+'.png')
     p.goto(base+'#manga')
-    p.wait_for_selector('.comic-intro')
-    p.evaluate('opts.sound=false')
-    assert p.locator('.edition-pick').count()==2
-    assert p.locator('.comic-record img').count()==0
+    p.wait_for_selector('.comic-choices')
+    p.evaluate("opts.sound=false;opts.comicStyle='simple';persist()")
+    assert p.locator('.comic-card strong').all_text_contents()==['写真にいない私','ベルと星くず駅']
     shot('choose')
-    tap('style:simple')
+    tap('open:ink')
+    assert p.locator('.comic-record img').count()==0
     tap('start')
     assert p.locator('.comic-dots button').count()==2
-    assert p.locator('.comic-picture img').get_attribute('src').startswith('assets/manga/simple/')
-    shot('simple-start')
-    tap('swap')
     assert p.locator('.comic-picture img').get_attribute('src').startswith('assets/manga/ribbon/')
     shot('start')
     tap('cycle')
@@ -39,13 +36,30 @@ with sync_playwright() as pw:
     assert p.locator('.comic-dots button').count()==3
     shot('story')
     tap('line:2')
-    before=p.evaluate("[$('.comic-scroll').scrollTop,$('.change').innerText,JSON.stringify(record(ribbonComic))]")
-    tap('swap')
-    assert p.evaluate("[$('.comic-scroll').scrollTop,$('.change').innerText,JSON.stringify(record(ribbonComic))]")==before
+    before=p.evaluate("JSON.stringify(record(ribbonComic))")
     tap('exit')
     p.reload()
     p.locator('.manga-link').tap()
-    assert p.locator('.edition-pick[aria-pressed=true]').inner_text()=='シンプル絵版'
+    tap('open:simple')
+    assert p.locator('.comic-intro h3').inner_text()=='ベルと星くず駅'
+    assert p.locator('[data-do="manga:resume"]').count()==0
+    assert '完 0/8' in p.locator('.comic-record').inner_text()
+    shot('star-intro')
+    tap('start')
+    assert p.locator('.comic-picture img').first.get_attribute('src').startswith('assets/manga/stars/')
+    shot('star-start')
+    assert p.locator('.comic-dots button').count()==2
+    tap('cycle')
+    shot('star-fork')
+    tap('next')
+    assert p.locator('.comic-cell').first.get_attribute('data-art')=='counter'
+    assert p.locator('.comic-dots button').count()==3
+    tap('line:1')
+    tap('exit')
+    p.reload()
+    p.locator('.manga-link').tap()
+    tap('open:ink')
+    assert p.evaluate("JSON.stringify(record(ribbonComic))")==before
     tap('resume')
     p.locator('.comic-go').scroll_into_view_if_needed()
     assert 'スクープ' in p.locator('.change strong').inner_text()
@@ -58,8 +72,6 @@ with sync_playwright() as pw:
     tap('next')
     tap('next')
     assert 'BAD END' in p.locator('.comic-end').inner_text()
-    assert p.locator('.comic-last img').get_attribute('src').endswith('simple/whispers.webp')
-    tap('swap')
     assert p.locator('.comic-last img').get_attribute('src').endswith('ribbon/whispers.webp')
     tap('zoomEnd')
     assert p.locator('.comic-zoom img').evaluate('async img=>{await img.decode();return img.width>0}')
@@ -90,9 +102,54 @@ with sync_playwright() as pw:
     assert p.locator('.comic-dots button').count()==4
     p.evaluate("$('.comic-scroll').scrollTop=1e4")
     shot('news')
-    # Enumerate the script independently. No dead choices, unused art or circular links.
-    paths=p.evaluate("""()=>{
-      const {art,scenes,endings}=ribbonComic,all=[],pictures=new Set(),vis=new Set();
+    tap('exit')
+    first_ends=p.evaluate("record(ribbonComic).finished.slice()")
+    p.locator('.manga-link').tap()
+    tap('open:simple')
+    tap('resume')
+    assert '手袋さん' in p.locator('.change strong').inner_text()
+    tap('line:2')
+    tap('next')
+    tap('next')
+    assert 'BAD END' in p.locator('.comic-end').inner_text()
+    assert p.locator('.comic-stamps').inner_text().count('★')==0
+    shot('star-nap')
+    tap('retry')
+    assert p.locator('.comic-dots button').count()==3
+    tap('back')
+    tap('line:0')
+    tap('next')
+    shot('star-train')
+    assert p.evaluate("['夜行列車','若草色','夜勤'].every(term=>wordBook.learned().some(w=>w.word===term))")
+    assert p.locator('.comic-cell').first.get_attribute('data-art')=='cover'
+    p.locator('.inline-term').first.tap()
+    assert '読み方と意味' in p.locator('dialog').inner_text()
+    p.locator('dialog .round').first.tap()
+    assert p.locator('.comic-dots button').count()==2
+    def follow(*steps):
+        for i in steps:
+            if i is not None:tap('line:'+str(i))
+            tap('next')
+    follow(0,1,0,0,None,1,None)
+    assert 'CLEAR' in p.locator('.comic-end').inner_text()
+    assert p.locator('.comic-stamps').inner_text().count('★')==1
+    tap('restart')
+    follow(1)
+    assert p.locator('.comic-dots button').count()==4
+    follow(0,1,1,1,None,0)
+    assert p.locator('.strip-heading h2').inner_text()=='一番線のベンチ'
+    assert p.locator('.comic-dots button').count()==2
+    follow(0,None)
+    assert p.locator('.comic-stamps').inner_text().count('★')==2
+    tap('retry')
+    assert p.locator('.comic-dots button').count()==3
+    follow(2,None,None)
+    assert 'TRUE END' in p.locator('.comic-end').inner_text()
+    assert p.evaluate("record(ribbonComic).finished")==first_ends
+    shot('star-true')
+    # Enumerate the two scripts independently, then walk each path through the real UI.
+    scripts=p.evaluate("""()=>[ribbonComic,starComic].map(({art,scenes,endings})=>{
+      const all=[],pictures=new Set(),vis=new Set();
       function explore(id,ids){
         if(ids.includes(id))throw Error('cycle '+id);
         const s=scenes[id];ids=ids.concat(id);vis.add(id);
@@ -107,13 +164,14 @@ with sync_playwright() as pw:
       }
       explore('start',[]);
       const last=Object.values(endings).map(e=>e[3]);
-      if(last.some(k=>!art[k]||pictures.has(k))||new Set(last).size!==10||Object.keys(art).length!==60)throw Error('final art');
-      if(pictures.size!==50||vis.size!==Object.keys(scenes).length||new Set(all.map(r=>r[1])).size!==10)throw Error('coverage');
+      const n=last.length;
+      if(last.some(k=>!art[k]||pictures.has(k))||new Set(last).size!==n||Object.keys(art).length!==60)throw Error('final art');
+      if(pictures.size!==60-n||vis.size!==Object.keys(scenes).length||new Set(all.map(r=>r[1])).size!==n)throw Error('coverage');
       return all
-    }""")
-    assert len(paths)==58
+    })""")
+    assert list(map(len,scripts))==[58,155]
     assert p.evaluate("""async()=>{
-      const urls=['ribbon','simple'].flatMap(dir=>Object.keys(ribbonComic.art).map(k=>'assets/manga/'+dir+'/'+k+'.webp'));
+      const urls=[['ribbon',ribbonComic],['stars',starComic]].flatMap(([dir,story])=>Object.keys(story.art).map(k=>'assets/manga/'+dir+'/'+k+'.webp'));
       const load=async url=>{
         const img=new Image();img.src=url;
         try{await img.decode()}catch(e){throw Error('decode '+url)}
@@ -122,13 +180,16 @@ with sync_playwright() as pw:
       for(let i=0;i<urls.length;i+=4)await Promise.all(urls.slice(i,i+4).map(load));
       return urls.length===120
     }""")
-    for w,h in [(320,568),(844,390),(1280,800)]:
-        p.set_viewport_size(dict(width=w,height=h))
-        for style in ['ink','simple']:
-          if p.locator('main').get_attribute('data-edition')!=style:tap('swap')
+    for style,paths in zip(['ink','simple'],scripts):
+        tap('exit')
+        p.locator('.manga-link').tap()
+        tap('open:'+style)
+        tap('start')
+        for w,h in [(320,568),(844,390),(1280,800)]:
+          p.set_viewport_size(dict(width=w,height=h))
           p.evaluate("""paths=>{
           const tap=a=>{const el=app.querySelector('[data-do="manga:'+a+'"]');if(!el)throw Error(a);el.click()};
-          const {scenes,endings}=ribbonComic;
+          const {scenes,endings}=app.dataset.edition==='simple'?starComic:ribbonComic;
           const check=()=>{const box=$('.comic-scroll');if(box.scrollWidth>box.clientWidth+1)throw Error('overflow');};
           for(const [ids,id] of paths){
             manga.action('restart');
@@ -144,7 +205,7 @@ with sync_playwright() as pw:
             }
             check();
             if($('.comic-end h2')?.innerText!==endings[id][1])throw Error(id);
-            const dir=app.dataset.edition==='simple'?'simple':'ribbon';
+            const dir=app.dataset.edition==='simple'?'stars':'ribbon';
             if(!$('.comic-end img').src.endsWith(dir+'/'+endings[id][3]+'.webp'))throw Error(id+' illustration');
             tap('retry');
             if(!$('.change'))throw Error('retry '+id)
@@ -153,6 +214,7 @@ with sync_playwright() as pw:
     tap('exit')
     p.reload()
     p.locator('.manga-link').tap()
+    tap('open:ink')
     assert '完 7/7' in p.locator('.comic-record').inner_text() and '未完 3/3' in p.locator('.comic-record').inner_text()
     assert p.evaluate("record(ribbonComic).finished.length===10&&library.every(b=>!record(b).finished.length)")
     p.locator('.comic-record>summary').tap()
@@ -160,16 +222,21 @@ with sync_playwright() as pw:
     p.locator('.comic-record li summary').first.tap()
     p.locator('.comic-record img').first.scroll_into_view_if_needed()
     assert p.locator('.comic-record img').first.evaluate('async img=>{await img.decode();return img.width>0}')
-    tap('style:ink')
     assert p.locator('.comic-record img').first.get_attribute('src').endswith('ribbon/wrist.webp')
-    for style in ['ink','simple']:
+    tap('open')
+    tap('open:simple')
+    assert p.locator('.comic-record img').count()==12
+    assert '完 8/8' in p.locator('.comic-record').inner_text() and '未完 4/4' in p.locator('.comic-record').inner_text()
+    assert p.locator('.comic-stamps').inner_text().count('★')==2
+    for style in ['ink','simple','stars']:
         p.goto(base+'#manga-'+style)
-        p.wait_for_selector('[data-do="manga:style:'+style+'"][aria-pressed=true]')
+        p.wait_for_selector('.comic-intro.'+('ink' if style=='ink' else 'simple'))
     p.goto(base+'#extra')
     p.locator('.court-comic').tap()
+    tap('open:simple')
     tap('start')
     tap('exit')
     assert p.locator('.court-grid').is_visible()
     assert not errors,errors[:5]
-    print('PASS',len(paths),'paths per edition, 120 images, 10 endings, 3 sizes, resume, rewind, glossary, both entrances')
+    print('PASS',list(map(len,scripts)),'paths, 120 images, 22 endings, 3 sizes, independent saves, stamp gates, glossary, both entrances')
     b.close()

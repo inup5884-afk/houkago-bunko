@@ -63,8 +63,11 @@ with sync_playwright() as pw:
     assert first('.extra-book')=='court:book:6' and first('.book')==main
     tap('court:nextShelf')
     assert p.locator('.extras .manga-book').count()==2
+    p.locator('.extras .manga-book.ink').tap()
+    assert p.locator('.comic-intro h3').inner_text()=='写真にいない私'
+    tap('close')
     p.locator('.extras .manga-book.simple').tap()
-    assert p.locator('[data-do="manga:style:simple"]').get_attribute('aria-pressed')=='true'
+    assert p.locator('.comic-intro h3').inner_text()=='ベルと星くず駅'
     assert p.locator('.comic-intro').is_visible()
     tap('close')
     tap('court:nextShelf')

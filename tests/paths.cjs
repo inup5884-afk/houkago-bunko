@@ -1,6 +1,6 @@
 const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
 const source=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['reader.js','sound.js'].includes(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
-const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,schoolTales,wordList,wordBook}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,schoolTales,wordList,wordBook})');
+const {library,nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,schoolTales,ribbonComic,starComic,wordList,wordBook}=vm.runInNewContext(source+'\n;({library:[...library,lastBook],nodes,ends,shownOptions,gallery,keepsakes,viewpoints,sideStories,signals,links,whispers,voiceInk,routeScene,pictureNames,pictureAlbum,returnsByEdge,schoolTales,ribbonComic,starComic,wordList,wordBook})');
 const used=new Set(),got=new Set();
 assert.equal(keepsakes.length,library.length);
 for(const [i,b] of library.entries()){
@@ -198,7 +198,17 @@ for(const p of extras){
   for(const w of wordBook.onPage(p))vocab.add(w)
 }
 assert.equal(vocab.size,228);
-assert.equal(new Set(wordList.map(w=>w.word)).size,228);
+for(const comic of [ribbonComic,starComic]){
+ for(const scene of Object.values(comic.scenes)){
+   for(const w of wordBook.onPage(scene))vocab.add(w);
+   for(const [key,,,,,,sfx] of scene.frames){
+     assert(comic.art[key],key);
+     if(sfx)assert(bank.bank[sfx],sfx)
+   }
+ }
+}
+assert.equal(vocab.size,234);
+assert.equal(new Set(wordList.map(w=>w.word)).size,234);
 for(const w of wordList)assert(w.kana&&w.meaning&&w.example.includes(w.form),w.word);
 for(const p of pages)if(p.line.includes('一文字')&&!/一文(?!字)/.test(p.line)){
   assert(!wordBook.onPage(p).some(w=>w.word==='一文'))

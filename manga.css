@@ -7,39 +7,52 @@
 .court-comic{width:100%;margin-top:14px;padding:11px;background:#fff8f2;color:#88253a;border:1px solid #d6b9b2;border-radius:9px;font:600 14px var(--sans)}
 .court-comic svg{margin:0 5px}
 .comic-intro img,.comic-zoom img,.comic-record img{display:block;width:100%;height:auto}
-.manga-book.simple{--ribbon:#9d463f;--c:#a44836;background:linear-gradient(90deg,#d88173 6%,transparent 6%),linear-gradient(#ffe2d3,#fff7e2 46%,#ffeedc)}
-.home-special.manga-book.simple .print{font-family:var(--sans);color:#713d44;font-weight:700}
-.manga-book.simple img{border-color:#d28a7c}
+.manga-book.simple{--ribbon:#b45632;--c:#215c62;background:linear-gradient(90deg,#308c8c 6%,transparent 6%),linear-gradient(#ccece4,#fff8e5 48%,#ffefc9)}
+.home-special.manga-book.simple .print{font-family:var(--sans);color:#193e59;font-weight:800}
+.manga-book.simple img{border-color:#246361}
 .catalog .comic-index b small{display:block;text-align:left;max-width:none}
-.edition-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px auto 9px}
-.edition-pair .edition-pick{color:#533838;border:2px solid #d9ccc5;border-radius:10px;background:#fff;overflow:hidden;font:600 clamp(12px,3.6vw,15px) var(--sans);letter-spacing:0}
-.edition-pick span{display:flex;justify-content:center;align-items:center;gap:6px;min-height:36px}
-.edition-pick span:before{content:"";width:13px;height:13px;border:1px solid #baaba6;border-radius:50%;background:white}
-.edition-pick[aria-pressed=true],.edition-pair .edition-pick:hover{background:#276462;color:white;border-color:#276462}
-.edition-pick[aria-pressed=true] span:before{background:#276462;border-color:#fff;box-shadow:inset 0 0 0 3px white}
-.comic-intro>small{display:block;text-align:center;font-size:12px}
+.comic-choices{display:grid;gap:16px;margin:8px 0}
+.comic-choices .comic-card{display:grid;grid-template-columns:36% 1fr;align-items:center;text-align:left;gap:12px;padding:12px;border:1px solid #ccbaba;background:#fff9f4;border-radius:14px;color:#461c2a;font:14px/1.65 var(--sans);letter-spacing:.015em}
+.comic-choices .comic-card.simple{border-color:#93b9b7;background:#f5fcf9;color:#204565}
+.comic-choices .comic-card:hover{box-shadow:0 2px 8px #51382130;border-color:currentColor}
+.comic-card img{width:100%;height:auto;border-radius:7px;box-shadow:0 2px 5px #39251d29}
+.court-popup .comic-card small,.court-popup .comic-stamps small{background:transparent;color:inherit}
+.comic-card small{font-size:12px;letter-spacing:.09em}
+.comic-card strong{display:block;margin:2px auto 6px;font:bold clamp(18px,4.6vw,22px)/1.45 var(--min)}
+.comic-card b{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:13px;margin-top:8px}
+.comic-intro img{width:min(100%,340px);margin:12px auto;border-radius:9px}
+.comic-intro>small{display:block;text-align:center;font-size:13px}
+.comic-stamps{text-align:center;color:#205a62;background:#e7f4ef;border:1px solid #aacdc7;border-radius:10px;font:600 14px/1.7 var(--sans);padding:10px 8px;margin:14px 0 8px}
+.comic-stamps small,.comic-end .comic-stamps small{display:block;font:400 13px/1.6 var(--sans);color:inherit;margin-top:4px;letter-spacing:.01em}
+.court-popup .comic-other{display:block;margin:0 auto;padding:10px;color:#5e4e48;font:14px var(--sans);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:430px){
+ .comic-choices .comic-card{grid-template-columns:32% 1fr;padding:10px;gap:10px;font-size:13px}
+ .comic-card img{height:100%;min-height:110px;object-fit:cover}
+ .comic-card.simple img{object-position:76% center}
+ .comic-card strong{font-size:clamp(16px,4.65vw,20px);letter-spacing:0}
+}
 .comic-record li details{flex:1;min-width:0}
 .comic-record li summary{text-align:left;padding:0}
 .comic-record img{margin:10px 0;border-radius:4px}
 .comic-last{display:block;width:100%;cursor:zoom-in}
 .manga .strip .comic-last:hover{background:transparent}
 .manga .comic-bar>div{display:flex;gap:6px;align-items:center;justify-self:end}
-.comic-bar .comic-swap{display:flex;white-space:nowrap;flex-shrink:0;align-items:center;gap:5px;font-size:13px;letter-spacing:0;min-height:38px;border:1px solid #ffffff62;border-radius:30px;padding:4px 9px}
-.manga[data-edition=simple]{--ink:#532f30;--wine:#a13d42;background:#f6e3d3}
-.manga[data-edition=simple] .comic-bar{background:#5a3643}
-.manga[data-edition=simple] .strip:not(.nocturnal){background:#fffaf0}
-.manga[data-edition=simple] .comic-picture{border-radius:13px;overflow:hidden;border-color:#77413f}
-.manga[data-edition=simple] .nocturnal{background:#412945}
-.manga[data-edition=simple] .comic-go{border-radius:26px}
-.manga[data-edition=simple] .strip .comic-go:hover{background:#95434a}
+.manga[data-edition=simple]{--ink:#24354a;--wine:#a1333b;background:#14293e}
+.manga[data-edition=simple] .comic-bar{background:#143752}
+.manga[data-edition=simple] .strip:not(.nocturnal){background:#fffbf1}
+.manga[data-edition=simple] .comic-picture{border-radius:13px;overflow:hidden;border-color:#32495c}
+.manga[data-edition=simple] .nocturnal{background:#292542}
+.manga[data-edition=simple] .comic-go{border-radius:26px;background:#186360}
+.manga[data-edition=simple] .strip .comic-go:hover{background:#124745}
+.manga[data-edition=simple] figcaption{white-space:pre-line}
+.manga[data-edition=simple] .nocturnal .comic-select p,.manga[data-edition=simple] .nocturnal figcaption .inline-term{color:#ffc89c}
+.manga[data-edition=simple] .nocturnal .comic-dots button{border-color:#f5c9bd}
 @media(max-width:410px){
  .manga .comic-bar{padding-inline:9px}
  .manga .comic-bar h1{letter-spacing:.04em;font-size:clamp(15px,4.5vw,18px)}
- .manga .comic-bar .comic-swap{padding-inline:7px}
  .comic-bar>button:first-child{font-size:13px;letter-spacing:0}
 }
 @media(max-width:355px){
- .comic-bar .comic-swap svg{display:none}
  .manga .comic-bar{padding-inline:6px}
  .manga .comic-bar>div{gap:3px}
 }
@@ -84,6 +97,7 @@
 .note .speech:before,.note .speech:after{display:none}
 .comic-select{display:flex;align-items:center;flex-direction:column}
 .comic-select .speech.change{--tip:44%;--ink:var(--wine);background:white;color:#741529;border:3px solid var(--ink);border-radius:46px;width:94%;max-width:none;align-self:center;margin:-5cqw 0 0;box-shadow:2px 3px #6a182b;font-size:calc(clamp(16px,4.6cqw,21px)*var(--size))}
+.comic-cell:has(.speech)+.comic-select .speech.change{margin-top:25px}
 .speech.change strong{display:block;min-height:1.5em}
 .opening .speech.change{--tip:70%}
 .comic-select p{font:600 clamp(12px,3.65cqw,15px)/1.6 var(--sans);color:#8b1e34;margin:14px 0 8px}

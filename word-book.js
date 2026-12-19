@@ -75,6 +75,19 @@ const wordBook=(()=>{
      if(list.length)index.set(pageKey(n,j),list)
    })
  }
+ // Credit the narration and dialogue on an opened comic page, never its unchosen replies.
+ for(const comic of [ribbonComic,starComic]){
+   for(const [key,scene] of Object.entries(comic.scenes)){
+     const terms=new Set();
+     for(const [,caption,,line] of scene.frames){
+       for(const text of [caption,line])if(text){
+         for(const hit of text.matchAll(pattern))terms.add(forms.get(hit[0]).w)
+       }
+     }
+     tagged.set(scene,[...terms]);
+     if(terms.size)index.set(comic.id+':'+key,tagged.get(scene))
+   }
+ }
  const onPage=p=>tagged.get(p)||[];
  function learned(){
    const set=new Set();
