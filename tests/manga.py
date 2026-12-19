@@ -57,7 +57,9 @@ with sync_playwright() as pw:
     tap('next')
     assert p.locator('.comic-cell').first.get_attribute('data-art')=='timer'
     tap('zoom:0')
-    assert p.locator('.comic-zoom img').is_visible()
+    zoom=p.locator('.comic-zoom img')
+    zoom.wait_for(state='visible')
+    assert zoom.evaluate('async img=>{await img.decode();return img.naturalWidth>0}')
     p.keyboard.press('Escape')
     tap('next')
     assert p.locator('.comic-dots button').count()==4

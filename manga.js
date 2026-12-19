@@ -30,7 +30,7 @@ const manga=(()=>{
  }
  function intro(){
    const rows=Object.entries(endings).map(([id,[type,name]])=>'<li><b>'+type+'</b>'+(save().finished.includes(id)?name:'？？？')+'</li>').join('');
-   pop('漫画ストーリー','<article class="comic-intro"><img src="'+img('camera-club')+'" alt="'+art['camera-club']+'">'+
+   pop('漫画ストーリー','<article class="comic-intro"><img width="760" height="504" src="'+img('camera-club')+'" alt="'+art['camera-club']+'">'+
     '<h3>'+title+'</h3><p>私だけが消える集合写真の怪談。文化祭で巨大な猫パンが消える取材騒動。最初のひと言で、どちらかの物語が始まります。</p>'+
     '<p><b>赤い吹き出し</b>を押して、セレナのセリフを変えてみよう。選んだ言葉で次のコマが変わるよ。</p></article>'+
     '<div class="actions">'+(resume()?button('resume','つづきから','primary'):'')+button('start','はじめから読む',resume()?'':'primary')+'</div>'+
@@ -141,7 +141,7 @@ const manga=(()=>{
    if(finished)return;
    const s=page(),options=lines(s);
    if(a==='zoom'&&s.frames[+v]){
-     const k=s.frames[+v][0];pop('コマを拡大','<img src="'+img(k)+'" alt="'+art[k]+'">','comic-zoom');return
+     const k=s.frames[+v][0];pop('コマを拡大','<img width="760" height="504" src="'+img(k)+'" alt="'+art[k]+'">','comic-zoom');return
    }
    if(a==='back')back();
    if(a==='cycle'&&options.length)setLine((selected+1)%options.length);
