@@ -17,13 +17,19 @@ const manga=(()=>{
  function hint(){
    if(!story.stamps)return '';
    const marks=story.stamps.map((route,i)=>(stamped(route)?'★ ':'☆ ')+branches[i]);
+   const extra=story===tideComic?(station()?'前作の真の結末を読んだので、金魚鉢の場面で青い舟の話も選べます。':'前作の真の結末を読むと、青い舟の話が加わります。'):'';
    return '<div class="comic-stamps">'+marks.join('　')+'<small>'+
-     (clears.some(k=>endings[k][0]==='真の結末'&&count([k]))?'三つ目の星を見つけました。':both()?'二つの星がそろったよ。駅のベンチで、鈴に耳を澄ませて。':'どちらの道でも一度ずつ「完」を迎えると、最後のセリフが増えます。')+'</small></div>'
+     (clears.some(k=>endings[k][0]==='真の結末'&&count([k]))?story.solved:both()?story.clue:'どちらの道でも一度ずつ「完」を迎えると、最後のセリフが増えます。')+'</small>'+(extra?'<small>'+extra+'</small>':'')+'</div>'
  }
  let path=[],selected=0,fromExtra=false,finished=false,observer;
  const page=()=>scenes[path.at(-1)];
  const speaker=s=>s.speaker||story.speaker||'セレナ';
- const lines=s=>(s.lines||[]).filter(l=>!l[2]||(l[2]==='both'?both():complete()));
+ const station=()=>record(starComic).finished.some(k=>starComic.endings[k]?.[0]==='真の結末');
+ const lines=s=>(s.lines||[]).filter(([,,gate])=>{
+   if(gate==='both')return both();
+   if(gate==='station')return station();
+   return !gate||complete()
+ });
  const valid=p=>Array.isArray(p)&&p[0]==='start'&&p.length<=Object.keys(scenes).length&&
    p.every((k,i)=>typeof k==='string'&&Object.hasOwn(scenes,k)&&(!i||
      scenes[p[i-1]].next===k||lines(scenes[p[i-1]]).some(l=>l[1]===k)));
@@ -198,7 +204,9 @@ const manga=(()=>{
    ink:reader(ribbonComic,'ink','ribbon','写真に<br>いない私','学園ミステリー','camera-club',
     '集合写真から消えた私と、文化祭で消えた巨大な猫パン。セレナのひと言で、追いかける謎が変わります。',['写真の怪談','文化祭の事件']),
    simple:reader(starComic,'simple','stars','ベルと<br>星くず駅','星空ファンタジー','cover',
-    '明日、ソルが引っ越す。二人が言いそびれた言葉を拾った子猫のベルは、星の降る駅へ。',['夜行列車','忘れ物係'])
+    '明日、ソルが引っ越す。二人が言いそびれた言葉を拾った子猫のベルは、星の降る駅へ。',['夜行列車','忘れ物係']),
+   tide:reader(tideComic,'tide','tide','ベルと<br>海底郵便局','星くず駅・続編','cover',
+    '花火大会の前日、明日のベルから貝殻の手紙が届いた。途切れた声の続きを追って、海の底へ、それとも夏祭りへ？',['海底郵便局','夏祭り'])
  };
  const keys=Object.keys(books);
  let current;
@@ -210,6 +218,7 @@ const manga=(()=>{
    pop('漫画を選ぶ','<div class="comic-choices">'+keys.map(k=>books[k].card()).join('')+'</div>','court-popup')
  }
  const link=cl=>button('open',bubble+'漫画'+(cl.includes('slim')?'':'ストーリー　全'+keys.length+'冊'+icon('next')),cl,'aria-label="漫画ストーリーを選ぶ"');
- return {keys,cover:k=>books[k].cover(),indexRow:()=>keys.map(k=>books[k].indexRow()).join(''),
+ const homeTier=()=>tier('comics',bubble+'漫画編',keys.map(k=>books[k].cover()).join(''),0,keys.length,keys.length);
+ return {keys,homeTier,indexRow:()=>keys.map(k=>books[k].indexRow()).join(''),
    link,action,key:e=>current?.key(e),active:()=>current?.active()}
 })();

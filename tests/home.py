@@ -1,4 +1,4 @@
-"""Both shelves share the home screen, with independent navigation."""
+"""All three shelves share the home screen, with independent navigation."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys
@@ -23,7 +23,9 @@ with sync_playwright() as pw:
         p.wait_for_timeout(140)
         if '--screens' in sys.argv:
             p.screenshot(path='../../work/tier-'+str(w)+'.png')
-        assert p.locator('.home-tier').count()==2
+        assert p.locator('.home-tier').count()==3
+        assert p.locator('.comics .manga-book').count()==3
+        assert p.locator('.extras .manga-book').count()==0
         assert p.evaluate("""()=>{
          const rect=q=>$(q).getBoundingClientRect(),nav=rect('.snav');
          return [...document.querySelectorAll('.home-shelves button,.snav button')].every(el=>{
@@ -43,8 +45,9 @@ with sync_playwright() as pw:
     assert main=='choose:2'
     # Native touch events on the second row should never open a book on release.
     cdp=p.context.new_cdp_session(p)
+    second_y=p.locator('.extras').evaluate('e=>e.getBoundingClientRect().y+85')
     def drag(kind,x):
-        cdp.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[dict(x=x,y=655)] if x else []))
+        cdp.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[dict(x=x,y=second_y)] if x else []))
     drag('touchStart',300)
     for x in [270,210,140,70]:drag('touchMove',x)
     drag('touchEnd',None)
@@ -61,21 +64,26 @@ with sync_playwright() as pw:
     assert first('.extra-book')=='court:book:4'
     p.keyboard.press('ArrowRight')
     assert first('.extra-book')=='court:book:6' and first('.book')==main
-    tap('court:nextShelf')
-    assert p.locator('.extras .manga-book').count()==2
-    p.locator('.extras .manga-book.ink').tap()
+    assert p.locator('.comics h2').inner_text()=='漫画編'
+    p.locator('.comics .manga-book.ink').tap()
     assert p.locator('.comic-intro h3').inner_text()=='写真にいない私'
     tap('close')
-    p.locator('.extras .manga-book.simple').tap()
+    p.locator('.comics .manga-book.simple').tap()
     assert p.locator('.comic-intro h3').inner_text()=='ベルと星くず駅'
     assert p.locator('.comic-intro').is_visible()
+    tap('close')
+    p.locator('.comics .extra-book').nth(1).focus()
+    p.keyboard.press('ArrowRight')
+    assert p.evaluate('document.activeElement.dataset.do')=='manga:open:tide'
+    p.keyboard.press('Enter')
+    assert p.locator('.comic-intro h3').inner_text()=='ベルと海底郵便局'
     tap('close')
     tap('court:nextShelf')
     assert first('.extra-book')=='court:book:0'
     tap('index')
     tap('jumpExtra')
     assert p.locator('.catalog [data-do^="court:book:"]').count()==7
-    assert p.locator('.catalog [data-do^="manga:open:"]').count()==2
+    assert p.locator('.catalog [data-do^="manga:open:"]').count()==3
     tap('court:book:4')
     tap('court:start:4')
     p.keyboard.press('Escape')

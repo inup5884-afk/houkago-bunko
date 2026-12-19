@@ -55,7 +55,7 @@ const courtyard=(()=>{
  const lock=i=>i===6?'手がかりをあと'+(6-list.slice(0,6).filter(b=>done(b.number)).length)+'つ集める':labels[i-1]+' の「完」で開く';
  const tone=i=>' t'+Math.floor(i/2);
  let focus=0,fromHome=false;
- const homeCount=list.length+manga.keys.length;
+ const homeCount=list.length;
  function homeSize(){
    if(innerHeight<=540&&innerWidth>innerHeight)return innerWidth>810?3:2;
    return innerWidth>=1120?homeCount:innerWidth>=760?4:innerWidth>=601?3:2
@@ -76,18 +76,14 @@ const courtyard=(()=>{
      picture(covers[i])+'<span class="edition-name">'+labels[i]+'</span>'+mark+'<span class="ed">'+status+'</span></div>';
    return action('book:'+i,image,'extra-book'+(free?'':' locked'),'aria-label="番外編　'+title(i)+'　'+(free?status:lock(i))+'"')
  }
- // Keep the two comics together, even on the narrowest shelf.
  function homeRows(){
    const size=homeSize(),rows=[];
    for(let i=0;i<list.length;i+=size)rows.push(list.slice(i,i+size).map(b=>b.number));
-   if(rows.at(-1).length+manga.keys.length>size)rows.push([]);
-   rows.at(-1).push(...manga.keys.map((_,j)=>list.length+j));
    return {size,rows,index:rows.findIndex(row=>row.includes(focus))}
  }
  function homeTier(){
    const {size,rows,index}=homeRows();
-   const row=rows[index].map(i=>i<list.length?homeCover(i):manga.cover(manga.keys[i-list.length])).join('');
-   return tier('extras',paw+'番外編',row,index*size,homeCount,size,'court:previousShelf','court:nextShelf')
+   return tier('extras',paw+'番外編',rows[index].map(homeCover).join(''),index*size,homeCount,size,'court:previousShelf','court:nextShelf')
  }
  function turnShelf(dir){
    const {rows,index}=homeRows();

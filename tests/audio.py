@@ -33,7 +33,7 @@ with sync_playwright() as pw:
         if w in (320,390,1280):shot('shelf'+str(w))
     p.set_viewport_size(dict(width=390,height=844))
     tap('release:shelf')
-    assert 'Ver. 1.12.0' in p.locator('dialog h2').inner_text()
+    assert 'Ver. 1.13.0' in p.locator('dialog h2').inner_text()
     shot('version')
     tap('close')
     tap('options')

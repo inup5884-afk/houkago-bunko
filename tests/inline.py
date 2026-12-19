@@ -72,7 +72,7 @@ with sync_playwright() as pw:
           for(const el of terms)entries.set(el.dataset.do,el.textContent)
         }
       }
-      for(const comic of [ribbonComic,starComic]){
+      for(const comic of [ribbonComic,starComic,tideComic]){
         for(const scene of Object.values(comic.scenes)){
           for(const [,caption,,line] of scene.frames){
             for(const text of [caption,line])if(text){
@@ -95,7 +95,7 @@ with sync_playwright() as pw:
       }
       return [found.size,entries.size]
     }""")
-    assert counts[0]==234,counts
+    assert counts[0]==240,counts
     assert not failures, failures
     print('PASS touch, keyboard, auto pause, history, quiz, reload,',counts[0],'entries,',counts[1],'forms')
     browser.close()

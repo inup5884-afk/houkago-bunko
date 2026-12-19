@@ -252,5 +252,5 @@ const starComic=(()=>{
   boats:['完','二そうの始発便','朝六時。青い舟と黄色い舟は、一度も岩にぶつからずに進んだ。二人はわざわざ、橋の真ん中でそれを見ていた。','waiting'],
   summer:['真の結末','いちばんに、おかえり','夏休みの最初の日。ひっく。今度は星になる前に、ちゃんと声にした。おかえり、ソル！','home']
  };
- return {id:'comic-stardust',title:'ベルと星くず駅',speaker:'ベル',stamps:['train','office'],art,scenes,endings}
+ return {id:'comic-stardust',title:'ベルと星くず駅',speaker:'ベル',clue:'二つの星がそろったよ。駅のベンチで、鈴に耳を澄ませて。',solved:'三つ目の星を見つけました。',stamps:['train','office'],art,scenes,endings}
 })();

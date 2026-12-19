@@ -76,7 +76,7 @@ const wordBook=(()=>{
    })
  }
  // Credit the narration and dialogue on an opened comic page, never its unchosen replies.
- for(const comic of [ribbonComic,starComic]){
+ for(const comic of [ribbonComic,starComic,tideComic]){
    for(const [key,scene] of Object.entries(comic.scenes)){
      const terms=new Set();
      for(const [,caption,,line] of scene.frames){
