@@ -123,6 +123,20 @@ with sync_playwright() as pw:
             bar.querySelector('h1').scrollWidth<=bar.querySelector('h1').clientWidth+1&&
             [...document.querySelectorAll('.compare button')].every(x=>x.scrollWidth<=x.clientWidth+1)
         }"""),width
+    # A page with only a Next button must not reveal the following scene early.
+    tap('exit')
+    tap('open:ink')
+    tap('start')
+    tap('next')
+    tap('journal')
+    assert p.locator('.route-stop').count()==1
+    assert not p.locator('[data-do="manga:jump:print"]').count()
+    tap('closeJournal')
+    tap('next')
+    tap('journal')
+    assert p.locator('[data-do="manga:jump:print"]').count()==1
+    tap('jump:print')
+    assert p.evaluate('record(ribbonComic).comic.path.join("/")')=='start/photo/print'
     assert not errors,errors[:5]
     print('PASS frame and choice resume, journal, old save, filtered choices, replay, endings and 5 viewports')
     browser.close()

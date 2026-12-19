@@ -60,7 +60,7 @@ const manga=(()=>{
      if(paths.has(id))continue;
      const s=scenes[id];
      paths.set(id,prefix);
-     if(s.next)queue.push([...prefix,s.next]);
+     if(s.next&&seen.has(story.id+':'+s.next))queue.push([...prefix,s.next]);
      for(const [,dest] of lines(s))if(seen.has(id+'>'+dest))queue.push([...prefix,dest])
    }
    const route=mode==='manga'&&path.length?path:r.comic?.path;
